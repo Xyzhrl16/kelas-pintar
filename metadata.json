@@ -1,0 +1,6 @@
+{
+  "name": "Kelas Pintar - LMS MI & SD Cerdas & Ramah Anak",
+  "description": "Sistem Manajemen Pembelajaran (LMS) interaktif untuk Madrasah Ibtidaiyah (MI) dan Sekolah Dasar (SD) sederajat dengan panduan Kurikulum Merdeka & K13 untuk Siswa, Guru, dan Orang Tua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
