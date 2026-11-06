@@ -6,8 +6,6 @@ import { sounds } from '../utils/soundEffects';
 interface NavbarProps {
   currentRole: Role;
   onSelectRole: (role: Role) => void;
-  currentGrade: GradeLevel;
-  onSelectGrade: (grade: GradeLevel) => void;
   stars: number;
   streakDays: number;
   soundEnabled: boolean;
@@ -25,8 +23,6 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentRole,
   onSelectRole,
-  currentGrade,
-  onSelectGrade,
   stars,
   streakDays,
   soundEnabled,
@@ -48,21 +44,25 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
 
     if (target === 'guru') {
-      if (isGuruAuthenticated) {
+      if (currentRole === 'guru') return;
+      // ALWAYS prompt password before entering Ruang Guru from Siswa
+      if (!isGuruAuthenticated || currentRole === 'siswa') {
         sounds.playClueSound();
-        onSelectRole('guru');
-      } else {
         onOpenAuthModal('guru');
+      } else {
+        onSelectRole('guru');
       }
       return;
     }
 
     if (target === 'orang_tua') {
-      if (isOrangTuaAuthenticated) {
+      if (currentRole === 'orang_tua') return;
+      // ALWAYS prompt password before entering Ruang Orang Tua from Siswa
+      if (!isOrangTuaAuthenticated || currentRole === 'siswa') {
         sounds.playClueSound();
-        onSelectRole('orang_tua');
-      } else {
         onOpenAuthModal('orang_tua');
+      } else {
+        onSelectRole('orang_tua');
       }
       return;
     }
@@ -170,23 +170,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Grade Selector */}
-            <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-900">
-              <School className="w-3.5 h-3.5 text-amber-600 hidden sm:inline" />
-              <span className="hidden md:inline">Kelas:</span>
-              <select
-                value={currentGrade}
-                onChange={(e) => onSelectGrade(Number(e.target.value) as GradeLevel)}
-                className="bg-transparent font-bold text-amber-800 focus:outline-hidden cursor-pointer"
-              >
-                <option value={1}>Kelas 1 (Fase A)</option>
-                <option value={2}>Kelas 2 (Fase A)</option>
-                <option value={3}>Kelas 3 (Fase B)</option>
-                <option value={4}>Kelas 4 (Fase B)</option>
-                <option value={5}>Kelas 5 (Fase C)</option>
-                <option value={6}>Kelas 6 (Fase C)</option>
-              </select>
-            </div>
 
             {/* Stars & Streak Counter for Siswa */}
             {currentRole === 'siswa' && (

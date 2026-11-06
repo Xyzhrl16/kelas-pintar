@@ -162,7 +162,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         {student.name}
                       </h4>
                       <p className="text-xs font-bold opacity-80 mt-0.5">
-                        Panggilan: "{student.nickname}" | Kelas {student.grade} ({currentGradePhase})
+                        Panggilan: "{student.nickname}" | Pelajar Aktif MI & SD
                       </p>
                       <p className="text-xs font-semibold text-amber-900 mt-1 flex items-center justify-center sm:justify-start gap-1">
                         <School className="w-3.5 h-3.5 text-amber-800" />

@@ -92,7 +92,7 @@ export const MascotBanner: React.FC<MascotBannerProps> = ({
               Assalamu'alaikum & Semangat Pagi, {studentName}! 🎒
             </h2>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              Hari ini di Kelas {grade} MI/SD, kita siap berpetualang mengungkap rahasia alam, matematika ceria, dan dongeng nusantara!
+              Hari ini di Kelas Pintar MI & SD, kita siap berpetualang mengungkap rahasia alam, matematika ceria, dan dongeng nusantara!
             </p>
           </div>
         </div>

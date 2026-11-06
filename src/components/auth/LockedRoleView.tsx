@@ -67,7 +67,7 @@ export const LockedRoleView: React.FC<LockedRoleViewProps> = ({
           }`}
         >
           <Unlock className="w-4 h-4" />
-          <span>Masuk dengan Akun {isGuru ? 'Guru' : 'Orang Tua'}</span>
+          <span>🔑 Masukkan Kata Sandi {isGuru ? 'Guru' : 'Orang Tua'}</span>
         </button>
       </div>
 

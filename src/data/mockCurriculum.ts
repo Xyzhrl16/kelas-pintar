@@ -1,4 +1,4 @@
-import { CurriculumTopic, Badge, StudentProfile, QuizQuestion, GradeLevel } from '../types';
+import { CurriculumTopic, Badge, StudentProfile, QuizQuestion, GradeLevel, ModulPembelajaran } from '../types';
 
 export const INITIAL_TOPICS: CurriculumTopic[] = [
   // =================== KELAS 1 (FASE A) ===================
@@ -335,6 +335,82 @@ export const INITIAL_TOPICS: CurriculumTopic[] = [
       'Bedakan antara rotasi (berputar pada poros) dan revolusi (mengelilingi matahari).',
       'Pahami mengapa bumi adalah satu-satunya planet yang memiliki air cair dan kehidupan.'
     ]
+  },
+  {
+    id: 'akidah-adab-3',
+    title: 'Adab Mulia Terhadap Guru & Sahabat di Madrasah',
+    grade: 3,
+    subject: 'Akidah Akhlak (Khusus MI)',
+    phase: 'Fase B (Kls 3-4)',
+    icon: 'HeartHandshake',
+    color: 'from-teal-500 to-emerald-700',
+    summary: 'Mempraktikkan adab santun saat berbicara dengan ustadz/ustadzah, mengucapkan salam, serta tidak memotong pembicaraan teman.',
+    visualAnalogy: 'Adab yang baik bagaikan wewangian kesturi yang membuat siapa saja di dekat kita merasa nyaman dan bahagia.',
+    realWorldExample: 'Mengucapkan "Assalamu’alaikum" sambil tersenyum ramah dan membungkuk hormat saat berpapasan dengan bapak/ibu guru di lorong madrasah.',
+    characterValue: 'Tawadhu’ (rendah hati), hormat kepada ilmu dan pendidik, serta menyebarkan kedamaian.',
+    funFact: 'Imam Malik rahimahullah berpesan: "Pelajarilah adab terlebih dahulu sebelum engkau mempelajari ilmu!"',
+    learningSteps: [
+      'Ucapkan salam dengan suara jelas dan lembut saat bertemu guru.',
+      'Dengarkan penjelasan guru di kelas tanpa berbicara sendiri atau mengganggu teman.',
+      'Beri ruang dan bantu teman yang membutuhkan bantuan belajar tanpa meremehkan.'
+    ]
+  },
+  {
+    id: 'akidah-asmaulhusna-5',
+    title: 'Mengenal & Meneladani Asmaul Husna: Ar-Rahman, Ar-Rahim, & Al-Kariim',
+    grade: 5,
+    subject: 'Akidah Akhlak (Khusus MI)',
+    phase: 'Fase C (Kls 5-6)',
+    icon: 'Sparkles',
+    color: 'from-emerald-500 to-teal-800',
+    summary: 'Meresapi makna nama-nama indah Allah SWT dan membiasakan diri menjadi pribadi yang pengasih, penyayang, dan dermawan.',
+    visualAnalogy: 'Asmaul Husna bagaikan bintang gemerlap di langit malam yang menerangi jalan hati kita agar selalu memilih jalan kebaikan.',
+    realWorldExample: 'Menyisihkan uang saku untuk kotak infak jumat madrasah atau membantu kawan yang lupa membawa bekal makan siang.',
+    characterValue: 'Kedermawanan, empati sosial yang tinggi, dan ketulusan berbagi tanpa pamrih.',
+    funFact: 'Barangsiapa menghafal dan memahami 99 Asmaul Husna serta mengamalkannya dalam kehidupan, Allah menjanjikan surga yang penuh kenikmatan!',
+    learningSteps: [
+      'Pahami makna Ar-Rahman (Maha Pengasih kepada seluruh makhluk) dan Ar-Rahim (Maha Penyayang kepada orang beriman).',
+      'Pahami makna Al-Kariim (Maha Mulia dan Maha Dermawan tanpa batas).',
+      'Praktikkan sifat mulia ini dengan saling menolong dalam kebaikan di kelas.'
+    ]
+  },
+  {
+    id: 'pancasila-simbol-2',
+    title: 'Mengenal 5 Simbol Garuda Pancasila & Kerukunan Hidup',
+    grade: 2,
+    subject: 'Pendidikan Pancasila',
+    phase: 'Fase A (Kls 1-2)',
+    icon: 'Award',
+    color: 'from-rose-500 to-amber-600',
+    summary: 'Mengenal perisai dada burung Garuda: Bintang, Rantai, Pohon Beringin, Kepala Banteng, serta Padi dan Kapas.',
+    visualAnalogy: 'Perisai Garuda seperti tameng ksatria kebaikan yang menjaga persaudaraan seluruh anak bangsa dari Sabang sampai Merauke!',
+    realWorldExample: 'Bermain lompat tali atau kelereng bersama kawan yang berbeda suku dan agama dengan penuh kerukunan.',
+    characterValue: 'Toleransi, persatuan bangsa, dan cinta tanah air sejak usia dini.',
+    funFact: 'Jumlah bulu pada sayap Garuda Pancasila berjumlah 17, ekor 8, pangkal ekor 19, dan leher 45, melambangkan tanggal 17 Agustus 1945!',
+    learningSteps: [
+      'Sebutkan 5 lambang pada perisai Garuda Pancasila secara berurutan.',
+      'Hubungkan lambang Bintang dengan sikap rajin berdoa sebelum belajar.',
+      'Hubungkan lambang Pohon Beringin dengan sikap menjaga kerukunan antarteman.'
+    ]
+  },
+  {
+    id: 'b-indo-pantun-5',
+    title: 'Berbalas Pantun Nasihat & Puisi Keindahan Alam Nusantara',
+    grade: 5,
+    subject: 'Bahasa Indonesia Bertutur',
+    phase: 'Fase C (Kls 5-6)',
+    icon: 'BookOpen',
+    color: 'from-blue-500 to-indigo-600',
+    summary: 'Mengekspresikan gagasan dan nasihat luhur melalui seni pantun tradisional berima rima a-b-a-b yang santun dan memesona.',
+    visualAnalogy: 'Pantun itu bagaikan teka-teki berirama indah; dua baris pertama membuka jalan, dua baris berikutnya menyampaikan mutiara pesan!',
+    realWorldExample: 'Membacakan pantun jenaka dan nasihat saat pertunjukan seni madrasah atau saat berdiskusi kelompok di kelas.',
+    characterValue: 'Kecintaan pada warisan sastra luhur bangsa dan kesantunan bertutur kata.',
+    funFact: 'Pantun telah diakui oleh UNESCO sebagai Warisan Budaya Takbenda Dunia dari Indonesia sejak tahun 2020!',
+    learningSteps: [
+      'Pahami ciri pantun: memiliki 4 baris, baris 1-2 adalah sampiran, baris 3-4 adalah isi.',
+      'Perhatikan rima akhir yang berpola a-b-a-b.',
+      'Ciptakan 1 bait pantun nasihat rajin belajar untuk sahabat karibmu.'
+    ]
   }
 ];
 
@@ -592,4 +668,145 @@ export const GRADE_QUIZZES: Record<GradeLevel, QuizQuestion[]> = {
   ]
 };
 
-export const DEFAULT_QUIZ_QUESTIONS = GRADE_QUIZZES[4];
+export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
+  ...GRADE_QUIZZES[1],
+  ...GRADE_QUIZZES[2],
+  ...GRADE_QUIZZES[3],
+  ...GRADE_QUIZZES[4],
+  ...GRADE_QUIZZES[5],
+  ...GRADE_QUIZZES[6],
+];
+
+export function getFreshQuizQuestions(count = 4): QuizQuestion[] {
+  const shuffled = [...ALL_QUIZ_QUESTIONS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+export const DEFAULT_QUIZ_QUESTIONS = ALL_QUIZ_QUESTIONS.slice(0, 4);
+
+export function getModulPembelajaran(topic: CurriculumTopic): ModulPembelajaran {
+  if (topic.modulPembelajaran) {
+    return topic.modulPembelajaran;
+  }
+
+  // Specialized rich modules for prominent topics
+  if (topic.id === 'mat-pecahan-4') {
+    return {
+      capaianPembelajaran: 'Peserta didik mampu memahami dan menyajikan pecahan senilai menggunakan benda konkret serta gambar visual, serta menerapkan pecahan dalam kehidupan sehari-hari.',
+      tujuanPembelajaran: [
+        'Menjelaskan konsep pecahan senilai menggunakan analogi martabak manis dan benda konkret.',
+        'Menentukan minimal 3 pecahan senilai dengan cara mengalikan atau membagi pembilang dan penyebut.',
+        'Membiasakan sikap adil dan gemar berbagi makanan sehat kepada teman dan keluarga.'
+      ],
+      materiPokok: [
+        {
+          subJudul: '1. Mengenal Konsep Pecahan Sederhana',
+          uraian: 'Bayangkan kamu memiliki 1 loyang martabak cokelat keju yang masih utuh. Loyang utuh ini bernilai 1. Jika martabak dipotong menjadi 4 bagian yang sama besar, maka setiap potong bernilai 1/4 (seperempat). Angka 1 di atas disebut PEMBILANG (bagian yang kita ambil), dan angka 4 di bawah disebut PENYEBUT (seluruh jumlah potongan sama besar).',
+          contohKasus: 'Salsa memotong martabak menjadi 4 bagian dan memberikan 1 potong untuk adiknya. Artinya adik menerima 1/4 bagian martabak manis.'
+        },
+        {
+          subJudul: '2. Rahasia Ajaib Pecahan Senilai',
+          uraian: 'Apakah 1/4 sama besarnya dengan 2/8? Jawabannya: SAMA PERSIS! Jika martabak dipotong menjadi 8 bagian lebih kecil, dan kamu mengambil 2 potong, ukuran martabak yang kamu nikmati sama banyaknya dengan 1 potong dari 4 bagian. Rumus ajaibnya: Kalikan pembilang dan penyebut dengan angka yang sama (1x2 / 4x2 = 2/8)!',
+          contohKasus: 'Faiz membagi pizza menjadi 8 iris dan memakan 2 iris. Salsa membagi pizza menjadi 4 potong dan memakan 1 potong. Keduanya menikmati porsi pizza yang sama banyak!'
+        },
+        {
+          subJudul: '3. Trik Menemukan Pecahan Senilai',
+          uraian: 'Ada dua trik cepat:\n1. Trik Perkalian: Kalikan pembilang dan penyebut dengan 2, 3, atau 4. Contoh: 1/2 = 2/4 = 3/6 = 4/8.\n2. Trik Pembagian: Bagi pembilang dan penyebut dengan bilangan pembagi yang sama. Contoh: 4/8 dibagi 4 = 1/2.'
+        }
+      ],
+      aktivitasLKPD: {
+        judulAktivitas: 'Eksplorasi Melipat Kertas Martabak Ceria',
+        alatBahan: '2 lembar kertas origami warna-warni, gunting anak, dan spidol warna.',
+        langkahKerja: [
+          'Ambil kertas origami pertama, lipat menjadi 2 bagian sama besar lalu arsir 1 bagian (tulis 1/2).',
+          'Ambil kertas origami kedua, lipat menjadi 4 bagian sama besar lalu arsir 2 bagian (tulis 2/4).',
+          'Tempelkan kedua kertas berdampingan. Amati apakah luas daerah yang diarsir sama besar?'
+        ],
+        pertanyaanRefleksi: 'Mengapa pecahan 1/2 dan 2/4 memiliki luas daerah yang sama besar meskipun angkanya berbeda? Bagaimana kamu membagi kue secara adil di rumah?'
+      },
+      rangkumanInti: [
+        'Pecahan terdiri dari pembilang (bagian yang dihitung) dan penyebut (total bagian keseluruhan).',
+        'Pecahan senilai adalah pecahan yang memiliki nilai atau luas ukuran yang sama meskipun lambang bilangannya berbeda.',
+        'Pecahan senilai dapat diperoleh dengan mengalikan atau membagi pembilang dan penyebut dengan angka yang sama.'
+      ],
+      refleksiKarakter: 'Belajar pecahan mengajarkan kita tentang kejujuran dan keadilan saat berbagi rezeki kepada sesama.'
+    };
+  }
+
+  if (topic.id === 'ipas-tumbuhan-4') {
+    return {
+      capaianPembelajaran: 'Peserta didik menganalisis hubungan antara bentuk dan fungsi bagian tubuh pada tumbuhan serta memahami proses fotosintesis sebagai penghasil oksigen dan makanan.',
+      tujuanPembelajaran: [
+        'Mengidentifikasi bagian-bagian tubuh tumbuhan (akar, batang, daun, bunga, buah/biji) beserta fungsinya.',
+        'Mendeskripsikan proses fotosintesis dengan analogi koki dapur tumbuhan.',
+        'Menunjukkan kepedulian menyiram tanaman dan menjaga kelestarian lingkungan sekolah/rumah.'
+      ],
+      materiPokok: [
+        {
+          subJudul: '1. Mengenal 5 Organ Utama Tumbuhan',
+          uraian: 'Tumbuhan memiliki organ yang bekerja kompak:\n• Akar: Mencengkeram tanah dan menyerap air serta mineral.\n• Batang: Penopang tubuh dan jalan raya penyalur air dari akar ke daun.\n• Daun: Dapur utama tempat memasak makanan melalui fotosintesis.\n• Bunga: Organ perkembangbiakan yang menghasilkan buah dan biji.\n• Buah & Biji: Pelindung biji dan cadangan makanan lezat.',
+          contohKasus: 'Pohon mangga di halaman madrasah memiliki akar tunggang yang kuat sehingga tidak roboh saat tertiup angin kencang.'
+        },
+        {
+          subJudul: '2. Dapur Daun & Resep Rahasia Fotosintesis',
+          uraian: 'Tumbuhan adalah makhluk ajaib yang bisa membuat makanannya sendiri (autotrof). Resep memasaknya:\nAir (diserap akar) + Gas Karbon Dioksida (diserap stomata daun) + Cahaya Mentari (ditangkap klorofil hijau daun) = Glukosa (makanan tumbuhan) + Gas OKSIGEN (O2) yang bersih untuk kita hirup!',
+          contohKasus: 'Duduk di bawah pohon rindang pada siang hari terasa sangat sejuk karena pohon sedang melepaskan oksigen segar hasil fotosintesis.'
+        }
+      ],
+      aktivitasLKPD: {
+        judulAktivitas: 'Detektif Daun Pekarangan Madrasah/Rumah',
+        alatBahan: 'Buku catatan, kaca pembesar (opsional), 2 helai daun yang berbeda bentuk.',
+        langkahKerja: [
+          'Petik sehelai daun yang jatuh di tanah (jangan merusak tanaman hidup ya!).',
+          'Raba permukaan daun bagian atas dan bawah. Amati tulang daunnya (menyirip, menjari, atau sejajar).',
+          'Celupkan daun ke dalam gelas berisi air hangat di bawah sinar matahari selama 10 menit. Amati gelembung kecil oksigen yang muncul di permukaan daun!'
+        ],
+        pertanyaanRefleksi: 'Apa yang terjadi jika di bumi tidak ada tumbuhan hijau? Tindakan apa yang bisa kamu lakukan hari ini untuk merawat tanaman di sekitarmu?'
+      },
+      rangkumanInti: [
+        'Akar, batang, dan daun memiliki tugas spesifik saling mendukung kehidupan tumbuhan.',
+        'Fotosintesis memerlukan air, karbon dioksida, klorofil, dan cahaya matahari.',
+        'Hasil fotosintesis adalah makanan bagi tumbuhan serta oksigen bersih bagi manusia dan hewan.'
+      ],
+      refleksiKarakter: 'Merawat tanaman adalah wujud rasa syukur kepada Sang Pencipta yang telah menganugerahkan alam yang asri dan udara sejuk.'
+    };
+  }
+
+  // Dynamic pedagogical generator tailored for each subject & topic
+  return {
+    capaianPembelajaran: `Peserta didik mampu memahami capaian pembelajaran esensial materi "${topic.title}" pada jenjang ${topic.phase} serta menerapkan pemahaman konsep secara kontekstual dan bermakna.`,
+    tujuanPembelajaran: [
+      `Memahami konsep dasar materi "${topic.title}" melalui pengamatan langsung dan analogi konkret kehidupan sehari-hari.`,
+      `Menganalisis contoh nyata (${topic.realWorldExample}) serta menyelesaikan langkah eksplorasi bertahap.`,
+      `Menginternalisasi nilai budi pekerti luhur dan karakter mulia: "${topic.characterValue}".`
+    ],
+    materiPokok: [
+      {
+        subJudul: `1. Konsep Dasar & Pemahaman Kontekstual`,
+        uraian: `${topic.summary}\n\nAgar kamu mudah membayangkannya: "${topic.visualAnalogy}". Materi ini sangat dekat dengan kehidupan kita sehari-hari dan dirancang agar kamu dapat memahaminya dengan riang gembira.`,
+        contohKasus: topic.realWorldExample
+      },
+      {
+        subJudul: `2. Tahapan Penyelidikan & Kaidah Penting`,
+        uraian: `Ada tahapan penting yang perlu kamu perhatikan:\n${topic.learningSteps.map((s, idx) => `• Langkah ${idx + 1}: ${s}`).join('\n')}\n\nFakta seru yang perlu kamu ketahui: ${topic.funFact}`
+      }
+    ],
+    aktivitasLKPD: {
+      judulAktivitas: `Lembar Kerja Peserta Didik (LKPD): Penyelidikan ${topic.title}`,
+      alatBahan: 'Buku catatan tematik, alat tulis pensil dan penghapus, serta benda konkret di sekitar kelas atau rumah.',
+      langkahKerja: [
+        `Tuliskan judul modul "${topic.title}" di buku catatanmu.`,
+        `Amati lingkungan sekitarmu dan diskusikan contoh: "${topic.realWorldExample}".`,
+        `Tuliskan 1 kesimpulan berharga yang kamu peroleh dari materi ini.`
+      ],
+      pertanyaanRefleksi: `Bagaimana materi ini membantumu menjadi pelajar yang semakin rajin, cerdas, dan memiliki budi pekerti luhur (${topic.characterValue})?`
+    },
+    rangkumanInti: [
+      `Materi "${topic.title}" merupakan kompetensi penting dalam mata pelajaran ${topic.subject}.`,
+      `Intisari konsep: ${topic.summary}`,
+      `Nilai karakter yang dipelajari: ${topic.characterValue}`
+    ],
+    refleksiKarakter: topic.characterValue
+  };
+}
+

@@ -76,7 +76,10 @@ ATURAN UTAMA & KESELAMATAN:
   }
 });
 
-// 2. TEACHER RPP & MODUL AJAR GENERATOR
+// In-memory cache for ultra-fast response on repeated or common requests
+const rppCache = new Map<string, string>();
+
+// 2. TEACHER RPP & MODUL AJAR GENERATOR (TURBO & ACCELERATED)
 app.post('/api/ai/teacher-rpp', async (req, res) => {
   try {
     const {
@@ -86,22 +89,49 @@ app.post('/api/ai/teacher-rpp', async (req, res) => {
       topic = 'Bagian Tubuh Tumbuhan dan Fungsinya',
       duration = '2 x 35 Menit (1 Pertemuan)',
       learningModel = 'Problem Based Learning (PBL)',
+      formatMode = 'kilat', // 'kilat' (Super Cepat 1 Lembar) | 'komprehensif' (Detail Lengkap)
     } = req.body;
 
-    const systemInstruction = `${SYSTEM_IDENTITY}
-Peran: Asisten Pedagogis Guru MI/SD yang efisien dan menguasai standar Kurikulum Merdeka (Capaian Pembelajaran, Profil Pelajar Pancasila / Profil Pelajar Rahmatan Lil 'Alamin MI) dan K13.
-Tugas: Susun Modul Ajar / RPP lengkap, sistematis, aplikatif, dan berpusat pada peserta didik.
-Format Keluaran:
-1. INFORMASI UMUM (Identitas, Fase/Kelas, Alokasi Waktu, Profil Pelajar)
-2. KOMPONEN INTI (Tujuan Pembelajaran, Pemahaman Bermakna, Pertanyaan Pemantik, Model Pembelajaran)
-3. LANGKAH-LANGKAH PEMBELAJARAN (Kegiatan Awal [10 Menit], Kegiatan Inti [50 Menit dengan sintaks model terpilih], Kegiatan Penutup [10 Menit])
-4. ASESMEN (Formatif, Sumatif, Rubrik Observasi Sikap)
-5. LEMBAR KERJA PESERTA DIDIK (LKPD) & BAHAN BACAAN SINGKAT`;
+    const cacheKey = `${curriculum}-${grade}-${subject}-${topic.toLowerCase().trim()}-${learningModel}-${formatMode}`;
+    if (rppCache.has(cacheKey)) {
+      return res.json({
+        success: true,
+        modulAjar: rppCache.get(cacheKey),
+        fromCache: true,
+      });
+    }
+
+    const isKilat = formatMode === 'kilat';
+
+    const systemInstruction = isKilat
+      ? `${SYSTEM_IDENTITY}
+Peran: Asisten Pedagogis Guru MI/SD Cepat & Efisien (Standar Modul Ajar Ringkas / 1 Lembar Kemendikbud & Kemenag).
+Tugas: Susun Modul Ajar ringkas, to-the-point, padat, dan langsung aplikatif tanpa pengulangan kata berlebih.
+Format Ringkas Cepat:
+1. INFORMASI UMUM: Satuan Pendidikan, Fase/Kelas, Alokasi Waktu, Profil Pelajar (Pancasila/Rahmatan Lil 'Alamin).
+2. TUJUAN PEMBELAJARAN: 3 butir esensial dan bermakna.
+3. KEGIATAN PEMBELAJARAN (Efektif & Berdiferensiasi):
+   - Awal (10 Menit): Salam, doa, apersepsi pemantik.
+   - Inti (50 Menit): Sintaks ringkas model ${learningModel} dengan media konkret.
+   - Penutup (10 Menit): Refleksi, apresiasi, doa.
+4. ASESMEN & REFLEKSI: Asesmen formatif cepat dan jurnal sikap.`
+      : `${SYSTEM_IDENTITY}
+Peran: Asisten Pedagogis Guru MI/SD komprehensif.
+Tugas: Susun Modul Ajar lengkap dengan Capaian Pembelajaran, Sintaks Pembelajaran Berdiferensiasi, Asesmen Diagnostik/Formatif/Sumatif, serta LKPD dan Bahan Bacaan.`;
 
     if (ai) {
       const response = await ai.models.generateContent({
         model: 'gemini-3.8-flash',
-        contents: `Buatkan RPP/Modul Ajar untuk:
+        contents: isKilat
+          ? `Buatkan Modul Ajar Ringkas & Cepat (Format 1-2 Lembar Aplikatif):
+- Kurikulum: ${curriculum === 'merdeka' ? 'Kurikulum Merdeka' : 'Kurikulum 2013'}
+- Jenjang: MI/SD Kelas ${grade}
+- Mata Pelajaran: ${subject}
+- Topik: ${topic}
+- Alokasi: ${duration}
+- Model: ${learningModel}
+Sajikan secara padat, rapi dengan penomoran jelas.`
+          : `Buatkan RPP/Modul Ajar Komprehensif Lengkap untuk:
 - Kurikulum: ${curriculum === 'merdeka' ? 'Kurikulum Merdeka' : 'Kurikulum 2013'}
 - Jenjang: MI/SD Kelas ${grade}
 - Mata Pelajaran: ${subject}
@@ -113,15 +143,65 @@ Format Keluaran:
         },
       });
 
+      const modulText = response.text || '';
+      if (modulText) {
+        rppCache.set(cacheKey, modulText);
+      }
+
       return res.json({
         success: true,
-        modulAjar: response.text,
+        modulAjar: modulText,
+        fromCache: false,
       });
     }
 
+    // High quality instant fallback
+    const instantOutput = `# MODUL AJAR / RPP: ${topic.toUpperCase()}
+**Format:** ${isKilat ? 'Modul Ajar Ringkas (SE No. 14 / Kurikulum Merdeka Cepat)' : 'Modul Ajar Komprehensif'}
+**Satuan Pendidikan:** MI / SD Cerdas Ceria
+**Fase / Kelas:** Fase B / Kelas ${grade}
+**Mata Pelajaran:** ${subject}
+**Alokasi Waktu:** ${duration}
+**Model Pembelajaran:** ${learningModel}
+
+---
+
+### A. IDENTITAS & CAPAIAN PEMBELAJARAN
+- **Capaian Pembelajaran (CP):** Peserta didik memahami konsep esensial materi "${topic}" dan mampu menerapkannya dalam kehidupan sehari-hari.
+- **Dimensi Profil Pelajar:** Beriman & Bertakwa, Bernalar Kritis, Bergotong Royong.
+
+### B. TUJUAN PEMBELAJARAN
+1. Peserta didik dapat mengidentifikasi konsep utama ${topic} melalui pengamatan benda konkret secara teliti.
+2. Peserta didik dapat bekerja sama dalam kelompok mendiskusikan studi kasus kontekstual.
+3. Peserta didik dapat menyajikan hasil pengamatan atau menyelesaikan soal dengan percaya diri.
+
+### C. LANGKAH-LANGKAH PEMBELAJARAN (${duration})
+1. **Kegiatan Awal (10 Menit):**
+   - Salam pembuka, doa bersama, dan presensi ceria.
+   - Apersepsi: Guru memberikan teka-teki pemantik terkait ${topic}.
+   - Guru menyampaikan tujuan dan alur aktivitas hari ini.
+
+2. **Kegiatan Inti (50 Menit - Sintaks ${learningModel}):**
+   - *Orientasi Masalah:* Siswa mengamati video pendek / media gambar mengenai ${topic}.
+   - *Organisasi Belajar:* Siswa dibagi menjadi kelompok kecil beranggotakan 4 anak.
+   - *Penyelidikan Terbimbing:* Setiap kelompok menyelesaikan lembar aktivitas secara kolaboratif.
+   - *Presentasi & Penguatan:* Perwakilan kelompok membagikan hasil temuannya; guru memberikan penguatan konsep dan apresiasi.
+
+3. **Kegiatan Penutup (10 Menit):**
+   - Guru dan siswa menyimpulkan rangkuman inti bersama.
+   - Refleksi 1 menit: Siswa mengungkapkan apa yang paling disukai hari ini.
+   - Doa penutup dan pesan motivasi.
+
+### D. ASESMEN & PENILAIAN
+- **Formatif:** Observasi keaktifan diskusi dan lembar ceklis pemahaman.
+- **Sikap:** Penilaian karakter gotong royong dan kejujuran.`;
+
+    rppCache.set(cacheKey, instantOutput);
+
     return res.json({
       success: true,
-      modulAjar: `# MODUL AJAR / RPP: ${topic.toUpperCase()}\n\n**Satuan Pendidikan:** MI / SD Cerdas Ceria\n**Fase/Kelas:** Fase B / Kelas ${grade}\n**Mata Pelajaran:** ${subject}\n**Alokasi Waktu:** ${duration}\n**Model:** ${learningModel}\n\n## A. Capaian Pembelajaran & Tujuan\n- Peserta didik mampu mengidentifikasi dan menjelaskan konsep ${topic} dengan percaya diri.\n- Profil Pelajar Pancasila: Bernalar Kritis, Bergotong Royong, Beriman & Bertakwa.\n\n## B. Langkah-Langkah Pembelajaran\n1. **Pendahuluan (10 Menit):** Pembiasaan berdoa, presensi, apersepsi melalui teka-teki pemantik, penyampaian tujuan.\n2. **Kegiatan Inti (50 Menit):** Siswa berkolaborasi dalam kelompok kecil, mengamati media konkret, mendiskusikan LKPD terbimbing, dan presentasi.\n3. **Penutup (10 Menit):** Refleksi bersama, apresiasi bintang keaktifan, doa penutup.`,
+      modulAjar: instantOutput,
+      fromCache: false,
     });
   } catch (error: any) {
     console.error('Error generating RPP:', error);

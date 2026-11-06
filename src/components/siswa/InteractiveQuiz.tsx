@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { QuizQuestion } from '../../types';
+import { getFreshQuizQuestions } from '../../data/mockCurriculum';
 import { sounds } from '../../utils/soundEffects';
 import { 
   Star, 
@@ -15,14 +16,13 @@ import {
   Clock, 
   BarChart3, 
   Shuffle,
-  Pause,
-  Play
+  RefreshCw
 } from 'lucide-react';
 
 interface InteractiveQuizProps {
   isOpen: boolean;
   onClose: () => void;
-  questions: QuizQuestion[];
+  questions?: QuizQuestion[];
   onCompleteQuiz: (earnedStars: number) => void;
   studentName: string;
 }
@@ -30,41 +30,32 @@ interface InteractiveQuizProps {
 export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
   isOpen,
   onClose,
-  questions: initialQuestions,
   onCompleteQuiz,
   studentName,
 }) => {
-  // Question bank state with shuffling
-  const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>(() => [...initialQuestions]);
+  // Always load a fresh set of questions on mount or open
+  const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>(() => getFreshQuizQuestions(4));
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [score, setScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
-  const [honestyPledged, setHonestyPledged] = useState(false);
+  const [honestyPledged, setHonestyPledged] = useState(true);
 
-  // Auto-reset countdown state
-  const [autoResetTimer, setAutoResetTimer] = useState<number>(8); // 8 seconds countdown
-  const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
+  // Auto-reset countdown state after quiz is finished
+  const [autoResetTimer, setAutoResetTimer] = useState<number>(4);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Sync questions when modal opens or initial questions change
+  // Auto reset timer handler
   useEffect(() => {
-    if (isOpen && activeQuestions.length === 0) {
-      setActiveQuestions([...initialQuestions]);
-    }
-  }, [isOpen, initialQuestions]);
-
-  // Handle auto-reset countdown when quiz is finished
-  useEffect(() => {
-    if (quizFinished && !isTimerPaused && autoResetTimer > 0) {
+    if (quizFinished && autoResetTimer > 0) {
       timerRef.current = setTimeout(() => {
         setAutoResetTimer((prev) => prev - 1);
       }, 1000);
     } else if (quizFinished && autoResetTimer === 0) {
-      // Countdown expired: Auto-reset quiz!
-      handleAutoResetTrigger();
+      // Countdown reached 0: automatically reset to fresh questions
+      resetWithFreshQuestions();
     }
 
     return () => {
@@ -72,11 +63,11 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
         clearTimeout(timerRef.current);
       }
     };
-  }, [quizFinished, autoResetTimer, isTimerPaused]);
+  }, [quizFinished, autoResetTimer]);
 
   if (!isOpen) return null;
 
-  const currentQ = activeQuestions[currentIndex] || activeQuestions[0] || initialQuestions[0];
+  const currentQ = activeQuestions[currentIndex] || activeQuestions[0];
 
   const handleSelectOption = (idx: number) => {
     if (isAnswered) return;
@@ -91,6 +82,23 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
     }
   };
 
+  // Reset quiz and generate a completely fresh batch of questions
+  const resetWithFreshQuestions = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    const fresh = getFreshQuizQuestions(4);
+    setActiveQuestions(fresh);
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setIsAnswered(false);
+    setShowHint(false);
+    setScore(0);
+    setQuizFinished(false);
+    setAutoResetTimer(4);
+    sounds.playStarChime();
+  };
+
   const handleNext = () => {
     setShowHint(false);
     setSelectedOption(null);
@@ -99,73 +107,34 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
     if (currentIndex + 1 < activeQuestions.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
+      // Quiz completed!
+      const earnedStars = score * 10 + 10;
+      onCompleteQuiz(earnedStars); // Automatically award stars immediately!
       setQuizFinished(true);
-      setAutoResetTimer(8); // Start 8-second countdown to auto-reset
-      setIsTimerPaused(false);
-      // Trigger joyful celebration
+      setAutoResetTimer(4);
+
+      // Joyful celebratory confetti & sound
       confetti({
-        particleCount: 100,
-        spread: 70,
+        particleCount: 110,
+        spread: 75,
         origin: { y: 0.6 },
       });
       sounds.playSuccessSound();
     }
   };
 
-  // Reset quiz state to fresh start (with optional question shuffling)
-  const restartQuiz = (shuffle = true) => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-
-    if (shuffle) {
-      // Shuffle question order so each attempt feels fresh
-      const shuffled = [...initialQuestions].sort(() => Math.random() - 0.5);
-      setActiveQuestions(shuffled);
-    }
-
-    setCurrentIndex(0);
-    setSelectedOption(null);
-    setIsAnswered(false);
-    setShowHint(false);
-    setScore(0);
-    setQuizFinished(false);
-    setHonestyPledged(false);
-    setAutoResetTimer(8);
-    setIsTimerPaused(false);
-  };
-
-  // Called when auto-reset countdown hits 0
-  const handleAutoResetTrigger = () => {
-    // Award stars automatically if not claimed yet
-    const earnedStars = score * 10 + 10;
-    onCompleteQuiz(earnedStars);
-    sounds.playStarChime();
-    
-    // Automatically reset state for the next run
-    restartQuiz(true);
-  };
-
-  // Called when student clicks "Klaim Bintang & Selesai"
-  const handleFinishAndClaim = () => {
-    const earnedStars = score * 10 + 10;
-    onCompleteQuiz(earnedStars);
-    sounds.playStarChime();
-
-    // Automatically reset the quiz so the next time it opens, it's 100% fresh!
-    restartQuiz(true);
+  const handleFinishAndClose = () => {
+    // Automatically reset with fresh questions so next session is brand new
+    resetWithFreshQuestions();
     onClose();
   };
 
-  // When user clicks the 'X' button, reset so it doesn't stay stuck on finished screen
   const handleSafeClose = () => {
-    if (quizFinished) {
-      restartQuiz(true);
-    }
+    resetWithFreshQuestions();
     onClose();
   };
 
-  // Calculate learning analysis / riset hasil
+  // Learning analysis
   const totalQuestions = activeQuestions.length || 1;
   const accuracyPercentage = Math.round((score / totalQuestions) * 100);
 
@@ -173,10 +142,10 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
   let analysisPraise = `Luar biasa, ${studentName}! Kamu memahami seluruh konsep dengan sangat teliti dan mandiri.`;
   if (accuracyPercentage < 60) {
     analysisCategory = 'Perlu Bimbingan Konsep';
-    analysisPraise = `Bagus sekali usahamu! Coba ulangi kuis ini untuk memperdalam pemahaman materi ya.`;
+    analysisPraise = `Bagus sekali usahamu! Materi kuis otomatis direset agar kamu bisa berlatih kembali dengan soal baru.`;
   } else if (accuracyPercentage < 100) {
     analysisCategory = 'Mahir & Berkembang';
-    analysisPraise = `Hebat, ${studentName}! Hampir semua soal terjawab dengan benar. Pertahankan semangatmu!`;
+    analysisPraise = `Hebat, ${studentName}! Sebagian besar soal terjawab dengan benar. Pertahankan semangatmu!`;
   }
 
   return (
@@ -194,12 +163,13 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
                 <h3 className="font-display font-extrabold text-lg sm:text-xl">
                   Petualangan Kuis Cerdas
                 </h3>
-                <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full border border-amber-300 hidden sm:inline">
-                  Reset Otomatis Aktif ⚡
+                <span className="text-[10px] bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
+                  <RefreshCw className="w-2.5 h-2.5 animate-spin" style={{ animationDuration: '6s' }} />
+                  Reset Otomatis
                 </span>
               </div>
               <p className="text-xs text-amber-900/80 font-medium">
-                Asah pemahaman dengan riang gembira & jujur!
+                Materi kuis otomatis ter-reset setelah selesai dikerjakan!
               </p>
             </div>
           </div>
@@ -320,32 +290,22 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
             /* ================= QUIZ COMPLETED & AUTO-RESET SCREEN ================= */
             <div className="text-center py-4 space-y-5 animate-in fade-in duration-300">
               
-              {/* Auto-Reset Countdown Banner */}
-              <div className="bg-amber-100/80 border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between text-xs text-amber-950 shadow-2xs">
+              {/* Auto-Reset Announcement Banner */}
+              <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between text-xs text-emerald-950 shadow-2xs">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-amber-700 animate-spin" style={{ animationDuration: '4s' }} />
+                  <RefreshCw className="w-4 h-4 text-emerald-700 animate-spin" style={{ animationDuration: '3s' }} />
                   <span className="font-bold">
-                    🔄 Reset Otomatis: Kuis akan direset dalam <span className="text-amber-800 text-sm font-extrabold">{autoResetTimer}</span> detik
+                    Materi kuis baru otomatis direset dalam <span className="text-emerald-800 text-sm font-extrabold">{autoResetTimer}</span> detik...
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setIsTimerPaused(!isTimerPaused)}
-                    className="p-1 px-2 rounded-lg bg-white/70 hover:bg-white text-slate-700 font-bold flex items-center gap-1 transition-colors"
-                    title={isTimerPaused ? 'Lanjutkan Timer' : 'Jeda Timer'}
-                  >
-                    {isTimerPaused ? <Play className="w-3 h-3 text-emerald-600" /> : <Pause className="w-3 h-3 text-slate-600" />}
-                    <span className="text-[10px]">{isTimerPaused ? 'Lanjut' : 'Jeda'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleAutoResetTrigger()}
-                    className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[10px] shadow-2xs transition-colors"
-                  >
-                    Reset Sekarang
-                  </button>
-                </div>
+                <button
+                  onClick={resetWithFreshQuestions}
+                  className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-2xs transition-colors flex items-center gap-1"
+                >
+                  <Shuffle className="w-3 h-3" />
+                  <span>Reset Sekarang</span>
+                </button>
               </div>
 
               {/* Celebration Trophy */}
@@ -355,10 +315,10 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
 
               <div>
                 <h3 className="font-display font-extrabold text-2xl text-slate-800">
-                  Luar Biasa, {studentName}!
+                  Kuis Selesai Dikerjakan!
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mt-1">
-                  Kamu telah menuntaskan petualangan kuis ceria dengan penuh semangat!
+                  Bintang telah berhasil dikreditkan ke profilmu! Materi kuis siap diulang dengan paket soal baru.
                 </p>
               </div>
 
@@ -398,47 +358,21 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
                 </p>
               </div>
 
-              {/* Character Value & Honesty Pledge */}
-              <div className="max-w-lg mx-auto bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-left">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span className="font-bold text-xs text-emerald-900">
-                    Refleksi Karakter Pelajar Mulia
-                  </span>
-                </div>
-                <label className="flex items-center gap-2.5 cursor-pointer bg-white p-2.5 rounded-xl border border-emerald-200">
-                  <input
-                    type="checkbox"
-                    checked={honestyPledged}
-                    onChange={(e) => {
-                      setHonestyPledged(e.target.checked);
-                      if (e.target.checked) sounds.playStarChime();
-                    }}
-                    className="w-4 h-4 text-emerald-600 rounded-sm focus:ring-emerald-500"
-                  />
-                  <span className="text-xs font-bold text-slate-700">
-                    Saya berjanji menjawab dengan jujur dan berpikir mandiri! 🌟
-                  </span>
-                </label>
-              </div>
-
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
-                  onClick={() => restartQuiz(true)}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-xs text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
-                  title="Acak soal baru & reset sekarang"
+                  onClick={resetWithFreshQuestions}
+                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95"
                 >
-                  <Shuffle className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Reset & Soal Baru</span>
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Mulai Kuis Baru Sekarang (Reset)</span>
                 </button>
 
                 <button
-                  onClick={handleFinishAndClaim}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95"
+                  onClick={handleFinishAndClose}
+                  className="px-5 py-2.5 rounded-xl border-2 border-slate-300 font-bold text-xs text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
                 >
-                  <Award className="w-4 h-4" />
-                  <span>Klaim Bintang & Selesai (Reset)</span>
+                  Tutup & Selesai
                 </button>
               </div>
 
@@ -453,7 +387,7 @@ export const InteractiveQuiz: React.FC<InteractiveQuizProps> = ({
               onClick={handleNext}
               className="flex items-center gap-2 bg-linear-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-md transition-all active:scale-95 text-sm"
             >
-              <span>{currentIndex + 1 < activeQuestions.length ? 'Soal Berikutnya' : 'Lihat Hasil & Riset Kuis'}</span>
+              <span>{currentIndex + 1 < activeQuestions.length ? 'Soal Berikutnya' : 'Selesaikan & Lihat Hasil'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

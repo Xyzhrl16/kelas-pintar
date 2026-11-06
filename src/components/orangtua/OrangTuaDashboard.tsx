@@ -14,19 +14,39 @@ import {
   Star, 
   HelpCircle,
   Clock,
-  Award
+  Award,
+  Lock,
+  KeyRound,
+  ShieldCheck,
+  AlertCircle,
+  Edit3,
+  Trash2,
+  Save,
+  X
 } from 'lucide-react';
 
 interface OrangTuaDashboardProps {
   student: StudentProfile;
   onSendMessage: (msg: ParentMessage) => void;
+  onUpdateMessage?: (msg: ParentMessage) => void;
+  onDeleteMessage?: (messageId: string) => void;
+  onLockPortal?: () => void;
 }
 
 export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
   student,
   onSendMessage,
+  onUpdateMessage,
+  onDeleteMessage,
+  onLockPortal,
 }) => {
-  const [activeTab, setActiveTab] = useState<'laporan' | 'panduan' | 'konsultasi' | 'pesan'>('laporan');
+  const [activeTab, setActiveTab] = useState<'laporan' | 'panduan' | 'konsultasi' | 'pesan' | 'sandi'>('laporan');
+
+  // Password setting state
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   // Consultation state
   const [parentQuestion, setParentQuestion] = useState('');
@@ -40,7 +60,40 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
   const [senderName, setSenderName] = useState('Bunda & Ayah');
   const [messageSentSuccess, setMessageSentSuccess] = useState(false);
 
+  // Edit and Delete message states
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+  const [editSender, setEditSender] = useState('');
+  const [editSticker, setEditSticker] = useState('🌟');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [actionToast, setActionToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
   const stickers = ['🌟', '❤️', '🚀', '🌈', '🏅', '🧸', '🌺', '🎨'];
+
+  const handleSavePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+    if (newPassword.length < 4) {
+      setPasswordError('Kata sandi minimal 4 karakter (misal: ortu123 atau PIN 4 angka).');
+      sounds.playWrong();
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('Konfirmasi kata sandi tidak cocok.');
+      sounds.playWrong();
+      return;
+    }
+    try {
+      localStorage.setItem('kelas_pintar_pass_orang_tua', newPassword);
+      setPasswordSuccess('Kata sandi Ruang Orang Tua berhasil diperbarui! Ananda tidak dapat mengakses tanpa izin.');
+      sounds.playSuccessSound();
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch {
+      setPasswordError('Gagal menyimpan sandi ke penyimpanan browser.');
+    }
+  };
 
   const handleConsult = async () => {
     if (!parentQuestion.trim() && !selectedTopic) return;
@@ -94,6 +147,66 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
     setTimeout(() => setMessageSentSuccess(false), 3000);
   };
 
+  const triggerToast = (type: 'success' | 'error', message: string) => {
+    setActionToast({ type, message });
+    setTimeout(() => {
+      setActionToast((prev) => (prev?.message === message ? null : prev));
+    }, 3500);
+  };
+
+  const startEditMessage = (msg: ParentMessage) => {
+    setEditingMessageId(msg.id);
+    setEditText(msg.message);
+    setEditSender(msg.from);
+    setEditSticker(msg.sticker || '🌟');
+    setDeleteConfirmId(null);
+  };
+
+  const cancelEditMessage = () => {
+    setEditingMessageId(null);
+    setEditText('');
+    setEditSender('');
+    setEditSticker('🌟');
+  };
+
+  const saveEditMessage = (messageId: string) => {
+    if (!editText.trim()) {
+      triggerToast('error', 'Isi catatan tidak boleh kosong.');
+      sounds.playWrong();
+      return;
+    }
+
+    const existingMsg = student.parentMessages.find((m) => m.id === messageId);
+    if (!existingMsg) return;
+
+    const updated: ParentMessage = {
+      ...existingMsg,
+      message: editText.trim(),
+      from: editSender.trim() || 'Bunda & Ayah',
+      sticker: editSticker,
+      date: 'Diedit baru saja',
+    };
+
+    if (onUpdateMessage) {
+      onUpdateMessage(updated);
+    }
+    sounds.playSuccessSound();
+    triggerToast('success', 'Catatan pesan cinta berhasil diperbarui! ✨');
+    cancelEditMessage();
+  };
+
+  const handleDeleteMessage = (messageId: string) => {
+    if (onDeleteMessage) {
+      onDeleteMessage(messageId);
+    }
+    sounds.playPop();
+    triggerToast('success', 'Catatan pesan cinta telah dihapus.');
+    setDeleteConfirmId(null);
+    if (editingMessageId === messageId) {
+      cancelEditMessage();
+    }
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       
@@ -124,20 +237,37 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
             </div>
           </div>
 
-          <div className="bg-white/15 backdrop-blur-md p-4 rounded-2xl border border-white/20 flex items-center gap-4 text-center">
-            <div>
-              <div className="text-[11px] text-rose-200 font-semibold">Total Bintang</div>
-              <div className="font-display font-extrabold text-xl sm:text-2xl text-white">
-                ⭐ {student.stars}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="bg-white/15 backdrop-blur-md p-4 rounded-2xl border border-white/20 flex items-center gap-4 text-center">
+              <div>
+                <div className="text-[11px] text-rose-200 font-semibold">Total Bintang</div>
+                <div className="font-display font-extrabold text-xl sm:text-2xl text-white">
+                  ⭐ {student.stars}
+                </div>
+              </div>
+              <div className="w-px h-8 bg-white/20" />
+              <div>
+                <div className="text-[11px] text-rose-200 font-semibold">Rutinitas Belajar</div>
+                <div className="font-display font-extrabold text-xl sm:text-2xl text-white">
+                  🔥 {student.streakDays} Hari
+                </div>
               </div>
             </div>
-            <div className="w-px h-8 bg-white/20" />
-            <div>
-              <div className="text-[11px] text-rose-200 font-semibold">Rutinitas Belajar</div>
-              <div className="font-display font-extrabold text-xl sm:text-2xl text-white">
-                🔥 {student.streakDays} Hari
-              </div>
-            </div>
+
+            {onLockPortal && (
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playPop();
+                  onLockPortal();
+                }}
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white border border-white/30 font-bold text-xs sm:text-sm transition-all shadow-xs cursor-pointer active:scale-95"
+                title="Kunci Ruang Orang Tua segera agar ananda tidak dapat mengakses"
+              >
+                <Lock className="w-4 h-4 text-rose-200" />
+                <span>Kunci Ruang Orang Tua</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -190,6 +320,18 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
         >
           <Heart className="w-4 h-4 text-pink-600" />
           <span>Kirim Catatan Kasih Sayang</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('sandi')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all ${
+            activeTab === 'sandi'
+              ? 'bg-white text-rose-800 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+          }`}
+        >
+          <KeyRound className="w-4 h-4 text-rose-500" />
+          <span>Pengaturan Kunci Sandi Ortu</span>
         </button>
       </div>
 
@@ -489,31 +631,345 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
 
           {/* List of Sent Messages */}
           <div className="md:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-xs flex flex-col">
-            <h3 className="font-display font-bold text-lg text-slate-800 pb-3 mb-4 border-b border-slate-100">
-              Riwayat Catatan yang Telah Terkirim
-            </h3>
-
-            <div className="space-y-3 flex-1 overflow-y-auto max-h-[450px]">
-              {student.parentMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-start gap-3"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-2xl shadow-xs shrink-0">
-                    {msg.sticker}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-rose-900">{msg.from}</span>
-                      <span className="text-[10px] text-slate-400 font-medium">{msg.date}</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-700 mt-1 font-medium leading-relaxed">
-                      "{msg.message}"
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+              <div>
+                <h3 className="font-display font-bold text-lg text-slate-800">
+                  Riwayat Catatan yang Telah Terkirim
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Bunda & Ayah dapat mengubah atau menghapus catatan sewaktu-waktu.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold shrink-0">
+                {student.parentMessages.length} Catatan
+              </span>
             </div>
+
+            {/* Notification Toast */}
+            {actionToast && (
+              <div
+                className={`mb-4 p-3 rounded-2xl text-xs font-bold flex items-center justify-between gap-2 border animate-in fade-in slide-in-from-top-1 ${
+                  actionToast.type === 'success'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {actionToast.type === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  )}
+                  <span>{actionToast.message}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActionToast(null)}
+                  className="p-1 rounded-lg hover:bg-black/5 text-slate-500 transition-colors"
+                  aria-label="Tutup notifikasi"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-3.5 flex-1 overflow-y-auto max-h-[480px] pr-1">
+              {student.parentMessages.length === 0 ? (
+                <div className="p-8 text-center rounded-2xl bg-rose-50/50 border border-dashed border-rose-200 flex flex-col items-center justify-center gap-2 my-auto">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">
+                    💌
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-700">Belum Ada Catatan Pesan</h4>
+                  <p className="text-xs text-slate-500 max-w-xs leading-relaxed font-medium">
+                    Tuliskan pesan motivasi hangat untuk {student.name} pada formulir di sebelah kiri agar muncul di beranda belajarnya!
+                  </p>
+                </div>
+              ) : (
+                student.parentMessages.map((msg) => {
+                  const isEditing = editingMessageId === msg.id;
+                  const isConfirmingDelete = deleteConfirmId === msg.id;
+
+                  if (isEditing) {
+                    return (
+                      <div
+                        key={msg.id}
+                        className="p-4 rounded-2xl bg-white border-2 border-rose-300 shadow-md space-y-3 animate-in fade-in"
+                      >
+                        <div className="flex items-center justify-between pb-2 border-b border-rose-100">
+                          <span className="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
+                            <Edit3 className="w-3.5 h-3.5 text-rose-600" />
+                            Ubah Catatan Pesan Cinta
+                          </span>
+                          <button
+                            type="button"
+                            onClick={cancelEditMessage}
+                            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 text-xs font-semibold"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        {/* Edit Sender & Sticker */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div>
+                            <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                              Nama Pengirim
+                            </label>
+                            <input
+                              type="text"
+                              value={editSender}
+                              onChange={(e) => setEditSender(e.target.value)}
+                              className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-hidden focus:border-rose-400"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                              Pilih Stiker Ceria
+                            </label>
+                            <div className="flex gap-1 overflow-x-auto py-0.5">
+                              {stickers.map((stk) => (
+                                <button
+                                  key={stk}
+                                  type="button"
+                                  onClick={() => setEditSticker(stk)}
+                                  className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-all ${
+                                    editSticker === stk
+                                      ? 'bg-rose-500 scale-110 shadow-xs'
+                                      : 'bg-slate-100 hover:bg-rose-100'
+                                  }`}
+                                >
+                                  {stk}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Edit Message Text */}
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                            Isi Pesan Motivasi
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-hidden focus:border-rose-400"
+                          />
+                        </div>
+
+                        {/* Save & Cancel buttons */}
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={cancelEditMessage}
+                            className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-colors"
+                          >
+                            Batal
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => saveEditMessage(msg.id)}
+                            className="px-4 py-1.5 rounded-xl bg-linear-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all active:scale-98"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            Simpan Perubahan
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={msg.id}
+                      className="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 flex flex-col gap-2 transition-all hover:border-rose-300"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white border border-rose-100 flex items-center justify-center text-2xl shadow-xs shrink-0">
+                          {msg.sticker}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-rose-900 truncate">{msg.from}</span>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <span className="text-[10px] text-slate-400 font-medium mr-1">{msg.date}</span>
+                              <button
+                                type="button"
+                                onClick={() => startEditMessage(msg)}
+                                title="Ubah Catatan"
+                                aria-label="Ubah Catatan"
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-100 transition-colors"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteConfirmId(msg.id)}
+                                title="Hapus Catatan"
+                                aria-label="Hapus Catatan"
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-100 transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-xs sm:text-sm text-slate-700 mt-1 font-medium leading-relaxed break-words">
+                            "{msg.message}"
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Confirmation Prompt when Delete Clicked */}
+                      {isConfirmingDelete && (
+                        <div className="mt-2 pt-2 border-t border-rose-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-red-50/80 p-2.5 rounded-xl animate-in fade-in">
+                          <span className="text-xs font-bold text-red-700">
+                            Hapus pesan ini dari beranda {student.name}?
+                          </span>
+                          <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirmId(null)}
+                              className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+                            >
+                              Batal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMessage(msg.id)}
+                              className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold shadow-xs transition-colors flex items-center gap-1"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Ya, Hapus
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: PENGATURAN KUNCI SANDI ORANG TUA */}
+      {activeTab === 'sandi' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-xs space-y-5">
+            <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center font-bold">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-lg text-slate-800">
+                  Ubah Kata Sandi Ruang Orang Tua
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Pastikan kata sandi ini hanya diketahui oleh Ayah & Bunda agar ananda tidak dapat masuk tanpa izin.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSavePassword} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Kata Sandi Baru / PIN Orang Tua
+                </label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Ketik kata sandi baru (contoh: ortu2026)"
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-hidden focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Ulangi Kata Sandi Baru
+                </label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Ketik ulang kata sandi baru"
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-hidden focus:border-rose-500"
+                />
+              </div>
+
+              {passwordError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{passwordError}</span>
+                </div>
+              )}
+
+              {passwordSuccess && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span>{passwordSuccess}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-2xl shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Simpan Kata Sandi Orang Tua</span>
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+                <ShieldCheck className="w-5 h-5 text-rose-500" />
+                <h3 className="font-display font-bold text-base text-slate-800">
+                  Status Keamanan Portal Orang Tua
+                </h3>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-slate-500 font-bold">Status Kunci:</span>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+                    <Lock className="w-3 h-3" /> Dilindungi Kata Sandi
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-slate-500 font-bold">Akses Siswa:</span>
+                  <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
+                    Ditolak Tanpa Sandi
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-pink-50 p-4 rounded-2xl border border-pink-200 text-xs text-pink-900 leading-relaxed font-medium">
+                💡 <strong>Catatan untuk Orang Tua:</strong> Kata sandi standar awal adalah <code>ortu123</code> atau PIN <code>5678</code>. Ubah sandi ini jika smartphone atau tablet sering dipakai bermain oleh anak-anak.
+              </div>
+            </div>
+
+            {onLockPortal && (
+              <div className="pt-4 border-t border-slate-100">
+                <p className="text-xs text-slate-500 mb-2">
+                  Selesai memantau rapor dan catatan? Kunci kembali portal ini agar langsung kembali ke akun Ananda:
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sounds.playPop();
+                    onLockPortal();
+                  }}
+                  className="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-extrabold rounded-2xl shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Lock className="w-4 h-4 text-rose-400" />
+                  <span>Kunci Ruang Orang Tua Sekarang</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

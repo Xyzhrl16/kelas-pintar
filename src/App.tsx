@@ -16,26 +16,17 @@ export default function App() {
   const [currentGrade, setCurrentGrade] = useState<GradeLevel>(4);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // Authentication State for Guru & Orang Tua
-  const [authenticatedGuru, setAuthenticatedGuru] = useState<AuthUser | null>(() => {
-    try {
-      const saved = localStorage.getItem('kelas_pintar_auth_guru');
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Ignore
-    }
-    return null;
-  });
+  // Authentication State for Guru & Orang Tua (always locked by default to ensure password is required before entering)
+  const [authenticatedGuru, setAuthenticatedGuru] = useState<AuthUser | null>(null);
+  const [authenticatedOrangTua, setAuthenticatedOrangTua] = useState<AuthUser | null>(null);
 
-  const [authenticatedOrangTua, setAuthenticatedOrangTua] = useState<AuthUser | null>(() => {
+  // Clean up any old persistent auth flags so password is required every time
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('kelas_pintar_auth_orangtua');
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Ignore
-    }
-    return null;
-  });
+      localStorage.removeItem('kelas_pintar_auth_guru');
+      localStorage.removeItem('kelas_pintar_auth_orangtua');
+    } catch {}
+  }, []);
 
   // Modal State
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -90,6 +81,20 @@ export default function App() {
     }));
   };
 
+  const handleUpdateParentMessage = (updatedMsg: ParentMessage) => {
+    setStudent((prev) => ({
+      ...prev,
+      parentMessages: prev.parentMessages.map((m) => (m.id === updatedMsg.id ? updatedMsg : m)),
+    }));
+  };
+
+  const handleDeleteParentMessage = (messageId: string) => {
+    setStudent((prev) => ({
+      ...prev,
+      parentMessages: prev.parentMessages.filter((m) => m.id !== messageId),
+    }));
+  };
+
   const handleUpdateStudent = (updated: Partial<StudentProfile>) => {
     setStudent((prev) => ({
       ...prev,
@@ -99,6 +104,9 @@ export default function App() {
 
   const handleSelectRole = (role: Role) => {
     if (role === 'siswa') {
+      // When returning to Siswa, lock adult portals so next entry requires password again
+      setAuthenticatedGuru(null);
+      setAuthenticatedOrangTua(null);
       setCurrentRole('siswa');
       return;
     }
@@ -140,15 +148,9 @@ export default function App() {
   const handleLoginSuccess = (user: AuthUser) => {
     if (user.role === 'guru') {
       setAuthenticatedGuru(user);
-      try {
-        localStorage.setItem('kelas_pintar_auth_guru', JSON.stringify(user));
-      } catch {}
       setCurrentRole('guru');
     } else {
       setAuthenticatedOrangTua(user);
-      try {
-        localStorage.setItem('kelas_pintar_auth_orangtua', JSON.stringify(user));
-      } catch {}
       setCurrentRole('orang_tua');
     }
     setIsAuthModalOpen(false);
@@ -156,18 +158,8 @@ export default function App() {
 
   const handleLogout = () => {
     sounds.playClueSound();
-    if (currentRole === 'guru') {
-      setAuthenticatedGuru(null);
-      try {
-        localStorage.removeItem('kelas_pintar_auth_guru');
-      } catch {}
-    } else if (currentRole === 'orang_tua') {
-      setAuthenticatedOrangTua(null);
-      try {
-        localStorage.removeItem('kelas_pintar_auth_orangtua');
-      } catch {}
-    }
-    // Return safely to student portal
+    setAuthenticatedGuru(null);
+    setAuthenticatedOrangTua(null);
     setCurrentRole('siswa');
   };
 
@@ -180,8 +172,6 @@ export default function App() {
       <Navbar
         currentRole={currentRole}
         onSelectRole={handleSelectRole}
-        currentGrade={currentGrade}
-        onSelectGrade={handleSelectGrade}
         stars={student.stars}
         streakDays={student.streakDays}
         soundEnabled={soundEnabled}
@@ -215,6 +205,7 @@ export default function App() {
             <GuruDashboard
               currentGrade={currentGrade}
               onSelectGrade={handleSelectGrade}
+              onLockPortal={handleLogout}
             />
           ) : (
             <LockedRoleView
@@ -231,6 +222,9 @@ export default function App() {
             <OrangTuaDashboard
               student={student}
               onSendMessage={handleSendParentMessage}
+              onUpdateMessage={handleUpdateParentMessage}
+              onDeleteMessage={handleDeleteParentMessage}
+              onLockPortal={handleLogout}
             />
           ) : (
             <LockedRoleView

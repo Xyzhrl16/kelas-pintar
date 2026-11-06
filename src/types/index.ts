@@ -2,6 +2,24 @@ export type Role = 'siswa' | 'guru' | 'orang_tua';
 
 export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
+export interface ModulPembelajaran {
+  capaianPembelajaran: string;
+  tujuanPembelajaran: string[];
+  materiPokok: {
+    subJudul: string;
+    uraian: string;
+    contohKasus?: string;
+  }[];
+  aktivitasLKPD: {
+    judulAktivitas: string;
+    alatBahan: string;
+    langkahKerja: string[];
+    pertanyaanRefleksi: string;
+  };
+  rangkumanInti: string[];
+  refleksiKarakter: string;
+}
+
 export interface CurriculumTopic {
   id: string;
   title: string;
@@ -16,6 +34,7 @@ export interface CurriculumTopic {
   characterValue: string;
   learningSteps: string[];
   funFact: string;
+  modulPembelajaran?: ModulPembelajaran;
 }
 
 export interface QuizQuestion {
