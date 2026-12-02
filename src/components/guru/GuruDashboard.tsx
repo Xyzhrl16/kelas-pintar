@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { GradeLevel } from '../../types';
+import {
+  GradeLevel,
+  StudentProfile,
+  BimbelSession,
+  KlinikPRRequest,
+  TutorReportNote
+} from '../../types';
 import { sounds } from '../../utils/soundEffects';
 import { INITIAL_TOPICS, getModulPembelajaran } from '../../data/mockCurriculum';
 import { 
@@ -27,21 +33,65 @@ import {
   Edit3,
   Save,
   FileDown,
-  RotateCcw
+  RotateCcw,
+  CalendarClock,
+  MessageSquarePlus,
+  Send,
+  Trophy
 } from 'lucide-react';
 
 interface GuruDashboardProps {
   currentGrade?: GradeLevel;
   onSelectGrade?: (grade: GradeLevel) => void;
   onLockPortal?: () => void;
+  student?: StudentProfile;
+  bimbelSessions?: BimbelSession[];
+  onAddSession?: (session: BimbelSession) => void;
+  onUpdateSessionStatus?: (
+    sessionId: string,
+    status: BimbelSession['status'],
+    tutorNote?: string
+  ) => void;
+  klinikRequests?: KlinikPRRequest[];
+  onRespondKlinik?: (
+    requestId: string,
+    status: KlinikPRRequest['status'],
+    tutorResponse: string
+  ) => void;
+  tutorNotes?: TutorReportNote[];
+  onAddTutorNote?: (note: TutorReportNote) => void;
 }
 
 export const GuruDashboard: React.FC<GuruDashboardProps> = ({
   currentGrade = 4,
   onSelectGrade,
   onLockPortal,
+  student,
+  bimbelSessions = [],
+  onAddSession,
+  onUpdateSessionStatus,
+  klinikRequests = [],
+  onRespondKlinik,
+  tutorNotes = [],
+  onAddTutorNote,
 }) => {
-  const [activeTab, setActiveTab] = useState<'rpp' | 'rubrik' | 'aktivitas' | 'rekap' | 'sandi'>('rpp');
+  const [activeTab, setActiveTab] = useState<'rpp' | 'rubrik' | 'jadwal_bimbel' | 'aktivitas' | 'rekap' | 'sandi'>('rpp');
+
+  // Bimbel Schedule & Klinik PR state
+  const [newSesiDay, setNewSesiDay] = useState('Kamis');
+  const [newSesiTime, setNewSesiTime] = useState('15:30 - 16:45 WIB');
+  const [newSesiSubject, setNewSesiSubject] = useState('Matematika Ceria');
+  const [newSesiTopic, setNewSesiTopic] = useState('');
+  const [newSesiRoom, setNewSesiRoom] = useState<'Tatap Muka (Kelas Kecil)' | 'Live Interaktif Online'>('Tatap Muka (Kelas Kecil)');
+  const [klinikReplyMap, setKlinikReplyMap] = useState<Record<string, string>>({});
+  const [bimbelToast, setBimbelToast] = useState<string | null>(null);
+
+  // Tutor Report Note form state
+  const [noteSubject, setNoteSubject] = useState('Matematika · Pecahan & Desimal');
+  const [noteFocus, setNoteFocus] = useState('Pemahaman Konsep & Ketelitian');
+  const [noteBody, setNoteBody] = useState('');
+  const [tutorDisplayName, setTutorDisplayName] = useState('Kak Siti Rahma, S.Pd.');
+  const [noteSentSuccess, setNoteSentSuccess] = useState(false);
 
   // Password setting state
   const [newPassword, setNewPassword] = useState('');
@@ -49,11 +99,11 @@ export const GuruDashboard: React.FC<GuruDashboardProps> = ({
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  // RPP Form State & Fast Speed Controls
+  // RPP Form State & Fast Speed Controls (1 Focused Subject: Matematika)
   const [curriculum, setCurriculum] = useState<'merdeka' | 'k13'>('merdeka');
   const [schoolType, setSchoolType] = useState<'MI' | 'SD'>('MI');
-  const [subject, setSubject] = useState('IPAS');
-  const [topic, setTopic] = useState('Bagian Tubuh Tumbuhan dan Fungsinya');
+  const [subject, setSubject] = useState('Matematika (Pecahan & Desimal)');
+  const [topic, setTopic] = useState('Pecahan Senilai dengan Martabak Manis');
   const [learningModel, setLearningModel] = useState('Problem Based Learning (PBL)');
   const [duration, setDuration] = useState('2 x 35 Menit (1 Pertemuan)');
   const [formatMode, setFormatMode] = useState<'kilat' | 'komprehensif'>('kilat');
@@ -64,49 +114,49 @@ export const GuruDashboard: React.FC<GuruDashboardProps> = ({
   const [quickNotice, setQuickNotice] = useState<string | null>(null);
   const [generationStep, setGenerationStep] = useState<string>('');
 
-  // Quick Preset Bank for MI/SD Teachers
+  // Quick Preset Bank for Matematika MI/SD
   const QUICK_PRESETS = [
     {
-      label: '🌿 Organ Tumbuhan',
-      subject: 'IPAS',
-      schoolType: 'SD' as const,
-      topic: 'Bagian Tubuh Tumbuhan dan Fungsinya',
-      model: 'Problem Based Learning (PBL)',
-    },
-    {
       label: '🍕 Pecahan Senilai',
-      subject: 'Matematika',
-      schoolType: 'SD' as const,
-      topic: 'Pecahan Senilai & Perbandingan Sederhana',
-      model: 'Project Based Learning (PjBL)',
-    },
-    {
-      label: '🕌 Asmaul Husna (MI)',
-      subject: 'Akidah Akhlak (MI)',
+      subject: 'Matematika (Pecahan & Desimal)',
       schoolType: 'MI' as const,
-      topic: 'Mengenal Sifat-Sifat Allah Melalui Asmaul Husna Al-Malik & Al-Quddus',
+      topic: 'Pecahan Senilai dengan Martabak Manis',
       model: 'Problem Based Learning (PBL)',
     },
     {
-      label: '🇮🇩 Gotong Royong',
-      subject: 'Pendidikan Pancasila',
-      schoolType: 'SD' as const,
-      topic: 'Norma Kebersamaan & Gotong Royong di Lingkungan Sekolah',
-      model: 'Cooperative Learning (Jigsaw/STAD)',
-    },
-    {
-      label: '📖 Narasi & Cerita',
-      subject: 'Bahasa Indonesia',
-      schoolType: 'SD' as const,
-      topic: 'Menyimak Teks Narasi & Menemukan Pesan Budi Pekerti',
+      label: '🧮 KPK & FPB Ceria',
+      subject: 'Matematika (KPK, FPB & Prima)',
+      schoolType: 'MI' as const,
+      topic: 'Rahasia KPK, FPB & Bilangan Prima Ceria',
       model: 'Discovery Learning',
     },
     {
-      label: '🧪 Daur Air & Lingkungan',
-      subject: 'IPAS',
+      label: '✖️ Perkalian Cepat',
+      subject: 'Matematika (Bilangan & Operasi Hitung)',
+      schoolType: 'SD' as const,
+      topic: 'Trik Kilat Perkalian & Pembagian Dasar',
+      model: 'Cooperative Learning (Jigsaw/STAD)',
+    },
+    {
+      label: '🗺️ Pecahan & Skala',
+      subject: 'Matematika (Pecahan & Desimal)',
+      schoolType: 'SD' as const,
+      topic: 'Operasi Pecahan Campuran & Perbandingan Skala',
+      model: 'Project Based Learning (PjBL)',
+    },
+    {
+      label: '🧊 Kubus & Balok',
+      subject: 'Matematika (Geometri & Pengukuran)',
       schoolType: 'MI' as const,
-      topic: 'Siklus Air dan Menjaga Kelestarian Lingkungan Sekitar',
+      topic: 'Volume, Luas Permukaan Kubus & Balok',
       model: 'Inquiry Based Learning',
+    },
+    {
+      label: '📊 Statistika & Mean',
+      subject: 'Matematika (Statistika & ANBK Numerasi)',
+      schoolType: 'SD' as const,
+      topic: 'Membaca Diagram, Rata-rata (Mean) & Logika ANBK',
+      model: 'Problem Based Learning (PBL)',
     },
   ];
 
@@ -254,13 +304,13 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
 
   // Rubrik State
   const [rubricTopic, setRubricTopic] = useState('Pecahan Senilai & Perbandingan Sederhana');
-  const [rubricSubject, setRubricSubject] = useState('Matematika');
+  const [rubricSubject, setRubricSubject] = useState('Matematika Ceria');
   const [isGeneratingRubric, setIsGeneratingRubric] = useState(false);
   const [generatedRubric, setGeneratedRubric] = useState<string>('');
   const [copiedRubric, setCopiedRubric] = useState(false);
 
   // Aktivitas State
-  const [activityFocus, setActivityFocus] = useState('Ice Breaking & Kolaborasi');
+  const [activityFocus, setActivityFocus] = useState('Game Matematika Kontekstual');
   const [isGeneratingAct, setIsGeneratingAct] = useState(false);
   const [generatedAct, setGeneratedAct] = useState<string>('');
 
@@ -383,26 +433,23 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
               👩‍🏫
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-400/20 text-teal-200 border border-teal-300/30">
-                  Asisten Pedagogis Cerdas
-                </span>
-                <span className="text-xs font-medium text-teal-300">
-                  Jenjang MI & SD Sederajat
-                </span>
+              <div className="flex items-center gap-2 mb-1 text-xs font-bold text-teal-200">
+                <span>Ruang Tentor Spesialis Matematika</span>
+                <span aria-hidden="true">·</span>
+                <span>Jenjang MI & SD Sederajat</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
-                Ruang Asisten Guru Pintar
+                Ruang Tentor & Guru Bimbel Matematika
               </h2>
               <p className="text-sm text-teal-100/80 mt-1 max-w-2xl leading-relaxed">
-                Membantu Bapak/Ibu Guru menyusun Modul Ajar Kurikulum Merdeka & K13, kisi-kisi asesmen capaian, rubrik penilaian sikap & kinerja, serta ide pembelajaran berdiferensiasi yang menyenangkan.
+                Menyusun Modul Bimbel Matematika & RPP kilat, mengelola jadwal les & Klinik PR berhitung, memantau skor Try Out Numerasi, serta mengirim catatan perkembangan ke Orang Tua.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15 text-center">
-              <div className="text-xs text-teal-200 font-medium">Fase Aktif</div>
+              <div className="text-xs text-teal-200 font-medium">Kelompok Bimbingan</div>
               <div className="font-display font-extrabold text-lg text-white">
                 Kelas {currentGrade} ({currentGrade <= 2 ? 'Fase A' : currentGrade <= 4 ? 'Fase B' : 'Fase C'})
               </div>
@@ -416,10 +463,10 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
                   onLockPortal();
                 }}
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-400/40 font-bold text-xs sm:text-sm transition-all shadow-xs cursor-pointer active:scale-95"
-                title="Kunci Ruang Guru segera agar siswa tidak bisa mengakses"
+                title="Kunci Ruang Guru/Tentor segera agar siswa tidak bisa mengakses"
               >
                 <Lock className="w-4 h-4 text-rose-300" />
-                <span>Kunci Ruang Guru</span>
+                <span>Kunci Ruang Tentor</span>
               </button>
             )}
           </div>
@@ -437,7 +484,19 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
           }`}
         >
           <FileText className="w-4 h-4 text-teal-600" />
-          <span>Generator Modul Ajar / RPP</span>
+          <span>Modul Bimbel & RPP Kilat</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('jadwal_bimbel')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all ${
+            activeTab === 'jadwal_bimbel'
+              ? 'bg-white text-teal-800 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+          }`}
+        >
+          <CalendarClock className="w-4 h-4 text-indigo-600" />
+          <span>Jadwal Les & Klinik PR ({klinikRequests.length})</span>
         </button>
 
         <button
@@ -449,19 +508,7 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
           }`}
         >
           <Award className="w-4 h-4 text-amber-600" />
-          <span>Kisi-Kisi & Rubrik Evaluasi</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('aktivitas')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all ${
-            activeTab === 'aktivitas'
-              ? 'bg-white text-teal-800 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-          }`}
-        >
-          <Lightbulb className="w-4 h-4 text-orange-500" />
-          <span>Ide Aktivitas & Ice Breaking</span>
+          <span>Bank Soal Try Out & Rubrik</span>
         </button>
 
         <button
@@ -473,7 +520,19 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
           }`}
         >
           <Users className="w-4 h-4 text-sky-600" />
-          <span>Rekap Capaian & Karakter Kelas</span>
+          <span>Rapor Try Out & Catatan Ortu</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('aktivitas')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all ${
+            activeTab === 'aktivitas'
+              ? 'bg-white text-teal-800 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+          }`}
+        >
+          <Lightbulb className="w-4 h-4 text-orange-500" />
+          <span>Ice Breaking Kelas</span>
         </button>
 
         <button
@@ -485,7 +544,7 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
           }`}
         >
           <KeyRound className="w-4 h-4 text-rose-500" />
-          <span>Pengaturan Kunci Sandi Guru</span>
+          <span>Kunci Sandi</span>
         </button>
       </div>
 
@@ -618,20 +677,19 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
               </div>
             </div>
 
-            {/* Subject */}
+            {/* Focused Subject Branch */}
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Mata Pelajaran</label>
+              <label className="text-xs font-bold text-slate-600 block mb-1">Cabang Topik Matematika</label>
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-hidden"
               >
-                <option value="IPAS">IPAS (Ilmu Pengetahuan Alam & Sosial)</option>
-                <option value="Matematika">Matematika Ceria</option>
-                <option value="Bahasa Indonesia">Bahasa Indonesia Bertutur</option>
-                <option value="PAI & Budi Pekerti">Pendidikan Agama Islam (PAI)</option>
-                <option value="Akidah Akhlak (MI)">Akidah Akhlak (Khusus MI)</option>
-                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                <option value="Matematika (Bilangan & Operasi Hitung)">Matematika — Bilangan & Operasi Hitung</option>
+                <option value="Matematika (Pecahan & Desimal)">Matematika — Pecahan, Senilai & Desimal</option>
+                <option value="Matematika (KPK, FPB & Prima)">Matematika — KPK, FPB & Bilangan Prima</option>
+                <option value="Matematika (Geometri & Pengukuran)">Matematika — Geometri, Skala & Bangun Ruang</option>
+                <option value="Matematika (Statistika & ANBK Numerasi)">Matematika — Statistika & ANBK Numerasi</option>
               </select>
             </div>
 
@@ -835,7 +893,7 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
                       }}
                       className="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold border border-teal-200 transition-colors"
                     >
-                      Contoh: IPAS Organ Tumbuhan (0s)
+                      Contoh: Pecahan Senilai (0s)
                     </button>
                     <button
                       type="button"
@@ -845,7 +903,7 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
                       }}
                       className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition-colors"
                     >
-                      Contoh: Matematika Pecahan (0s)
+                      Contoh: KPK & FPB Ceria (0s)
                     </button>
                   </div>
                 </div>
@@ -945,16 +1003,16 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
             </h3>
 
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Fokus Aktivitas</label>
+              <label className="text-xs font-bold text-slate-600 block mb-1">Fokus Aktivitas Kelas Matematika</label>
               <select
                 value={activityFocus}
                 onChange={(e) => setActivityFocus(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold"
               >
-                <option value="Ice Breaking & Kolaborasi">Ice Breaking Cepat & Gerak Lagu (5-10 Menit)</option>
-                <option value="Eksperimen Sains Sederhana Dapur">Eksperimen Bahan Dapur Sederhana</option>
                 <option value="Game Matematika Kontekstual">Permainan Berhitung & Logika Ceria</option>
-                <option value="Roleplay Budi Pekerti & Karakter">Bermain Peran Budi Pekerti (Empati)</option>
+                <option value="Eksplorasi Pecahan dengan Kertas & Kue">Praktik Pecahan dengan Kertas Origami / Kue</option>
+                <option value="Ice Breaking Tebak Angka & Jarimatika">Ice Breaking Tebak Angka & Jarimatika (5-10 Menit)</option>
+                <option value="Simulasi Jual Beli Pasar Ceria">Roleplay Jual Beli & Kembalian Uang Pasar</option>
               </select>
             </div>
 
@@ -997,69 +1055,464 @@ ${modul.rangkumanInti.map((r) => `     • ${r}`).join('\n')}
         </div>
       )}
 
-      {/* TAB 4: REKAP KEMAJUAN KELAS */}
-      {activeTab === 'rekap' && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
-                <Users className="w-5 h-5 text-teal-600" />
-                Daftar Capaian & Pengamatan Karakter Kelas {currentGrade}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Memantau keaktifan belajar, perolehan bintang prestasi, dan catatan perilaku terpuji
-              </p>
+      {/* TAB BARU: JADWAL LES BIMBEL & KLINIK PR */}
+      {activeTab === 'jadwal_bimbel' && (
+        <div className="space-y-6">
+          {bimbelToast && (
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 flex items-center justify-between">
+              <span>{bimbelToast}</span>
+              <button type="button" onClick={() => setBimbelToast(null)} className="text-slate-500 hover:text-slate-800">
+                ✕
+              </button>
             </div>
-            <button
-              onClick={() => {
-                sounds.playStarChime();
-                alert('Laporan kelas berhasil diunduh dalam format ringkasan!');
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors self-start sm:self-auto"
-            >
-              <Download className="w-4 h-4" />
-              <span>Ekspor Rekap Nilai</span>
-            </button>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Add New Bimbel Session & Manage Schedule */}
+            <div className="lg:col-span-7 space-y-5">
+              <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
+                <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+                  <CalendarClock className="w-5 h-5 text-teal-600" />
+                  <span>Tambah Jadwal Sesi Les Bimbel Baru</span>
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-600 block mb-1">Hari</label>
+                    <select
+                      value={newSesiDay}
+                      onChange={(e) => setNewSesiDay(e.target.value)}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
+                    >
+                      <option value="Senin">Senin</option>
+                      <option value="Selasa">Selasa</option>
+                      <option value="Rabu">Rabu</option>
+                      <option value="Kamis">Kamis</option>
+                      <option value="Jumat">Jumat</option>
+                      <option value="Sabtu">Sabtu</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-600 block mb-1">Jam Belajar</label>
+                    <input
+                      type="text"
+                      value={newSesiTime}
+                      onChange={(e) => setNewSesiTime(e.target.value)}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-600 block mb-1">Cabang Topik Matematika</label>
+                    <select
+                      value={newSesiSubject}
+                      onChange={(e) => setNewSesiSubject(e.target.value)}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                    >
+                      <option value="Matematika Ceria">Matematika · Operasi Hitung & Bilangan</option>
+                      <option value="Matematika · Pecahan & Desimal">Matematika · Pecahan & Desimal</option>
+                      <option value="Matematika · KPK & FPB">Matematika · KPK & FPB</option>
+                      <option value="Matematika · Geometri & Volume">Matematika · Geometri & Volume</option>
+                      <option value="Matematika · Try Out ANBK">Matematika · Try Out ANBK Numerasi</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-600 block mb-1">Mode Kelas</label>
+                    <select
+                      value={newSesiRoom}
+                      onChange={(e) => setNewSesiRoom(e.target.value as 'Tatap Muka (Kelas Kecil)' | 'Live Interaktif Online')}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                    >
+                      <option value="Tatap Muka (Kelas Kecil)">Tatap Muka (Kelas Kecil)</option>
+                      <option value="Live Interaktif Online">Live Interaktif Online</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">Topik Pembahasan Les</label>
+                  <input
+                    type="text"
+                    value={newSesiTopic}
+                    onChange={(e) => setNewSesiTopic(e.target.value)}
+                    placeholder="Contoh: Trik Cepat Menghitung KPK & FPB dengan Jari"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!newSesiTopic.trim()}
+                  onClick={() => {
+                    if (!onAddSession || !newSesiTopic.trim()) return;
+                    onAddSession({
+                      id: `sesi-${Date.now()}`,
+                      day: newSesiDay,
+                      dateLabel: `${newSesiDay} · ${newSesiTime}`,
+                      time: newSesiTime,
+                      subject: newSesiSubject,
+                      topic: newSesiTopic.trim(),
+                      tutorName: tutorDisplayName,
+                      tutorAvatar: '👩‍🏫',
+                      roomType: newSesiRoom,
+                      status: 'Akan Datang',
+                      attended: false,
+                    });
+                    sounds.playSuccessSound();
+                    setNewSesiTopic('');
+                    setBimbelToast('✓ Jadwal sesi bimbel baru berhasil ditambahkan ke beranda siswa & orang tua.');
+                    setTimeout(() => setBimbelToast(null), 3500);
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition-colors disabled:opacity-50"
+                >
+                  + Tambahkan ke Jadwal Bimbel
+                </button>
+              </div>
+
+              {/* Active Schedule List */}
+              <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-3">
+                <h4 className="font-display font-bold text-base text-slate-800">
+                  Daftar Sesi Les Aktif ({bimbelSessions.length})
+                </h4>
+                <div className="space-y-3">
+                  {bimbelSessions.map((sesi) => (
+                    <div key={sesi.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-bold text-teal-800">
+                            {sesi.day}, {sesi.time} · {sesi.roomType}
+                          </div>
+                          <div className="font-bold text-sm text-slate-800">
+                            {sesi.subject}: {sesi.topic}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <select
+                            value={sesi.status}
+                            onChange={(e) => {
+                              onUpdateSessionStatus?.(sesi.id, e.target.value as BimbelSession['status']);
+                              sounds.playPop();
+                            }}
+                            className="p-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700"
+                          >
+                            <option value="Akan Datang">Akan Datang</option>
+                            <option value="Hari Ini">Hari Ini</option>
+                            <option value="Selesai">Selesai</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        Status Presensi Siswa: <strong className={sesi.attended ? 'text-emerald-700' : 'text-amber-700'}>{sesi.attended ? 'Sudah Konfirmasi Hadir ✓' : 'Menunggu Konfirmasi'}</strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Incoming Klinik PR Requests */}
+            <div className="lg:col-span-5 bg-white p-6 rounded-3xl border-2 border-amber-200 shadow-xs space-y-4 h-fit">
+              <div className="pb-3 border-b border-slate-100">
+                <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-amber-600" />
+                  <span>Antrean Klinik PR Siswa</span>
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Siswa meminta bimbingan khusus pada topik PR berikut. Berikan jadwal dan respon ramah!
+                </p>
+              </div>
+
+              {klinikRequests.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">Belum ada permintaan Klinik PR dari siswa.</p>
+              ) : (
+                <div className="space-y-4">
+                  {klinikRequests.map((req) => (
+                    <div key={req.id} className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">{req.studentName} · {req.subject}</span>
+                        <span className="font-extrabold text-teal-800">{req.status}</span>
+                      </div>
+                      <p className="text-xs sm:text-sm font-bold text-slate-800">{req.topic}</p>
+                      <p className="text-xs text-slate-600 italic">"{req.notes}"</p>
+                      <p className="text-[11px] text-slate-500">Permintaan Waktu: {req.preferredTime}</p>
+
+                      {req.tutorResponse && (
+                        <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs text-emerald-900">
+                          <strong>Respon Tentor:</strong> {req.tutorResponse}
+                        </div>
+                      )}
+
+                      <div className="pt-2 space-y-2">
+                        <input
+                          type="text"
+                          value={klinikReplyMap[req.id] ?? ''}
+                          onChange={(e) =>
+                            setKlinikReplyMap((prev) => ({ ...prev, [req.id]: e.target.value }))
+                          }
+                          placeholder="Ketik jadwal & balasan semangat untuk siswa..."
+                          className="w-full p-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800"
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const reply =
+                                klinikReplyMap[req.id]?.trim() ||
+                                `Siap ${req.studentName.split(' ')[0]}! Kak Tentor jadwalkan pada ${req.preferredTime} ya!`;
+                              onRespondKlinik?.(req.id, 'Dijadwalkan', reply);
+                              sounds.playSuccessSound();
+                              setBimbelToast('✓ Respon Klinik PR berhasil dikirim ke siswa.');
+                            }}
+                            className="flex-1 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
+                          >
+                            Jadwalkan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const reply =
+                                klinikReplyMap[req.id]?.trim() ||
+                                req.tutorResponse ||
+                                'Sesi Klinik PR telah selesai dilaksanakan dengan sangat baik!';
+                              onRespondKlinik?.(req.id, 'Selesai', reply);
+                              sounds.playSuccessSound();
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                          >
+                            Tandai Selesai
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: RAPOR TRY OUT & CATATAN UNTUK ORANG TUA */}
+      {activeTab === 'rekap' && (
+        <div className="space-y-6">
+          {/* Live Try Out Scores of Active Student + Send Note to Parent */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6 bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-amber-500" />
+                    <span>Hasil Try Out {student?.name || 'Salsa Ramadhani'}</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Program: {student?.bimbelProgram || 'Intensif PTS & PAS'} · Target Nilai: {student?.targetScore || 90}
+                  </p>
+                </div>
+              </div>
+
+              {(student?.tryOutHistory || []).length === 0 ? (
+                <p className="text-xs text-slate-500 py-4">Siswa belum mengerjakan paket Try Out.</p>
+              ) : (
+                <div className="space-y-2.5 max-h-[300px] overflow-y-auto">
+                  {(student?.tryOutHistory || []).map((res) => (
+                    <div key={res.id} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-xs font-bold text-slate-800">{res.packageTitle}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {res.subject} · Benar {res.correctCount}/{res.totalCount} · {res.date}
+                        </div>
+                      </div>
+                      <span className="font-display font-extrabold text-lg text-teal-800 shrink-0">
+                        {res.score}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Form Send Progress Note directly to Parent Portal */}
+            <div className="lg:col-span-6 bg-white p-6 rounded-3xl border-2 border-rose-200 shadow-xs space-y-4">
+              <div className="pb-3 border-b border-slate-100">
+                <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+                  <MessageSquarePlus className="w-5 h-5 text-rose-600" />
+                  <span>Kirim Laporan Sesi ke Ruang Orang Tua</span>
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Catatan ini langsung tampil di Portal Orang Tua agar Ayah & Bunda mengetahui perkembangan les ananda.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">Nama Tentor</label>
+                  <input
+                    type="text"
+                    value={tutorDisplayName}
+                    onChange={(e) => setTutorDisplayName(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">Cabang Materi Matematika</label>
+                  <select
+                    value={noteSubject}
+                    onChange={(e) => setNoteSubject(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                  >
+                    <option value="Matematika · Pecahan & Desimal">Matematika · Pecahan & Desimal</option>
+                    <option value="Matematika · Operasi Hitung & Perkalian">Matematika · Operasi Hitung & Perkalian</option>
+                    <option value="Matematika · KPK & FPB">Matematika · KPK & FPB</option>
+                    <option value="Matematika · Geometri & Volume">Matematika · Geometri & Volume</option>
+                    <option value="Matematika · Numerasi ANBK">Matematika · Numerasi ANBK</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 block mb-1">Fokus Topik / Sikap</label>
+                <input
+                  type="text"
+                  value={noteFocus}
+                  onChange={(e) => setNoteFocus(e.target.value)}
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 block mb-1">Isi Laporan untuk Ayah & Bunda</label>
+                <textarea
+                  rows={3}
+                  value={noteBody}
+                  onChange={(e) => setNoteBody(e.target.value)}
+                  placeholder="Contoh: Hari ini Salsa sangat fokus saat drilling soal pecahan dan berani presentasi di depan teman kelompoknya..."
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={!noteBody.trim()}
+                onClick={() => {
+                  if (!onAddTutorNote || !noteBody.trim()) return;
+                  onAddTutorNote({
+                    id: `tnote-${Date.now()}`,
+                    tutorName: tutorDisplayName.trim() || 'Kak Tentor Kelas Pintar',
+                    subject: noteSubject,
+                    date: 'Baru saja',
+                    focusArea: noteFocus.trim() || 'Perkembangan Les',
+                    note: noteBody.trim(),
+                  });
+                  sounds.playSuccessSound();
+                  setNoteBody('');
+                  setNoteSentSuccess(true);
+                  setTimeout(() => setNoteSentSuccess(false), 3500);
+                }}
+                className="w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <Send className="w-4 h-4" />
+                <span>Kirim Laporan ke Portal Orang Tua</span>
+              </button>
+
+              {noteSentSuccess && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                  ✓ Catatan laporan berhasil dikirim ke Portal Orang Tua!
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th className="p-3.5 rounded-l-xl">Nama Siswa</th>
-                  <th className="p-3.5">Bintang</th>
-                  <th className="p-3.5">Hari Berturut</th>
-                  <th className="p-3.5">Status Belajar</th>
-                  <th className="p-3.5 rounded-r-xl">Catatan Observasi Karakter & Budi Pekerti</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {studentRecords.map((st, sIdx) => (
-                  <tr key={sIdx} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="p-3.5 font-bold text-slate-800 flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-extrabold text-xs">
-                        {st.name.charAt(0)}
-                      </span>
-                      <span>{st.name}</span>
-                    </td>
-                    <td className="p-3.5 font-bold text-amber-600">
-                      ⭐ {st.stars}
-                    </td>
-                    <td className="p-3.5 font-medium text-slate-600">
-                      🔥 {st.streak} Hari
-                    </td>
-                    <td className="p-3.5">
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {st.status}
-                      </span>
-                    </td>
-                    <td className="p-3.5 text-slate-600 font-medium">
-                      "{st.characterNote}"
-                    </td>
+          {/* Group Progress Table */}
+          <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-teal-600" />
+                  Rekap Peserta Bimbel Kelompok Kelas {currentGrade}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                  Memantau keaktifan les, perolehan bintang prestasi, dan observasi karakter
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  sounds.playStarChime();
+                  const summaryText = studentRecords
+                    .map((s) => `${s.name} | Bintang: ${s.stars} | Rutinitas: ${s.streak} Hari | Status: ${s.status} | Catatan: ${s.characterNote}`)
+                    .join('\n');
+                  const blob = new Blob([`REKAP CAPAIAN BIMBEL KELAS ${currentGrade}\n\n${summaryText}`], {
+                    type: 'text/plain;charset=utf-8',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `Rekap_Bimbel_Kelas${currentGrade}.txt`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  setQuickNotice('📄 Rekap capaian siswa bimbel berhasil diunduh!');
+                }}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors self-start sm:self-auto"
+              >
+                <Download className="w-4 h-4" />
+                <span>Ekspor Rekap (.txt)</span>
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 uppercase text-[11px] tracking-wider">
+                  <tr>
+                    <th className="p-3.5 rounded-l-xl">Nama Peserta Bimbel</th>
+                    <th className="p-3.5">Bintang</th>
+                    <th className="p-3.5">Rutinitas</th>
+                    <th className="p-3.5">Keaktifan Les</th>
+                    <th className="p-3.5 rounded-r-xl">Catatan Observasi Tentor</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {studentRecords.map((st, sIdx) => (
+                    <tr key={sIdx} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="p-3.5 font-bold text-slate-800 flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-extrabold text-xs">
+                          {st.name.charAt(0)}
+                        </span>
+                        <span>{st.name}</span>
+                      </td>
+                      <td className="p-3.5 font-bold text-amber-600">
+                        ⭐ {sIdx === 0 && student ? student.stars : st.stars}
+                      </td>
+                      <td className="p-3.5 font-medium text-slate-600">
+                        🔥 {sIdx === 0 && student ? student.streakDays : st.streak} Hari
+                      </td>
+                      <td className="p-3.5 font-bold text-emerald-700">
+                        {st.status}
+                      </td>
+                      <td className="p-3.5 text-slate-600 font-medium">
+                        "{st.characterNote}"
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {tutorNotes.length > 0 && (
+              <div className="pt-4 border-t border-slate-100 space-y-2">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Riwayat Catatan Terkirim ke Orang Tua ({tutorNotes.length})
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {tutorNotes.slice(0, 4).map((tn) => (
+                    <div key={tn.id} className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-xs space-y-1">
+                      <div className="flex justify-between font-bold text-amber-950">
+                        <span>{tn.subject} · {tn.focusArea}</span>
+                        <span className="text-slate-400 font-normal">{tn.date}</span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">"{tn.note}"</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

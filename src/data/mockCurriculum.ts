@@ -1,165 +1,64 @@
 import { CurriculumTopic, Badge, StudentProfile, QuizQuestion, GradeLevel, ModulPembelajaran } from '../types';
+import { INITIAL_TRYOUT_RESULTS } from './bimbelData';
 
 export const INITIAL_TOPICS: CurriculumTopic[] = [
-  // =================== KELAS 1 (FASE A) ===================
   {
     id: 'mat-berhitung-1',
-    title: 'Berhitung Ceria 1-20 dengan Buah Jeruk',
+    title: 'Berhitung Ceria 1-20 & Nilai Tempat Angka',
     grade: 1,
     subject: 'Matematika Ceria',
     phase: 'Fase A (Kls 1-2)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Mengenal angka dan membilang benda-benda manis di sekitar kita mulai dari angka 1 sampai 20.',
-    visualAnalogy: 'Menghitung jeruk itu seperti menaruh kelereng ke dalam kotak mainan satu per satu dengan gembira!',
-    realWorldExample: 'Menghitung jumlah jeruk manis yang dibeli ibu di pasar untuk adik dan kakak.',
+    summary: 'Mengenal bilangan 1 sampai 20, membandingkan jumlah benda, dan memahami nilai puluhan serta satuan.',
+    visualAnalogy: 'Menghitung jeruk itu seperti menaruh kelereng ke dalam kotak mainan satu per satu dengan teliti!',
+    realWorldExample: 'Menghitung jumlah jeruk manis dan kue yang dibeli ibu di pasar untuk keluarga.',
     characterValue: 'Ketelitian dan kebiasaan bersyukur atas rezeki makanan sehat.',
     funFact: 'Anak ayam yang baru menetas juga bisa membedakan jumlah biji jagung sedikit dan banyak!',
     learningSteps: [
       'Tunjuk benda satu per satu sambil menyebutkan angka secara urut: satu, dua, tiga...',
-      'Kelompokkan benda menjadi kelompok lima-lima agar lebih mudah dihitung.',
+      'Kelompokkan benda menjadi kelompok sepuluh-sepuluh agar lebih mudah dihitung.',
       'Tuliskan lambang bilangannya dengan rapi di buku tulismu!'
     ]
   },
   {
-    id: 'ipas-indra-1',
-    title: 'Mengenal Panca Indra: Mata, Telinga, dan Kulit Kita',
-    grade: 1,
-    subject: 'IPAS Petualang Alam',
-    phase: 'Fase A (Kls 1-2)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Mencari tahu fungsi 5 indra ajaib tubuh kita untuk melihat warna-warni pelangi dan mendengar kicau burung.',
-    visualAnalogy: 'Panca indra itu seperti 5 detektif cilik di tubuhmu yang mengabarkan keindahan dunia setiap hari!',
-    realWorldExample: 'Mata melihat buku gambar yang berwarna cerah, dan hidung mencium aroma wangi masakan bunda.',
-    characterValue: 'Menjaga kesehatan tubuh anugerah Tuhan Yang Maha Esa.',
-    funFact: 'Hidung manusia bisa mengingat hingga 50.000 aroma wangi yang berbeda!',
-    learningSteps: [
-      'Gunakan mata untuk mengamati warna dan bentuk.',
-      'Gunakan telinga untuk mendengarkan nasihat baik orang tua dan guru.',
-      'Rawat kebersihan indra dengan rajin mandi dan cuci tangan.'
-    ]
-  },
-  {
-    id: 'b-indo-huruf-1',
-    title: 'Bermain Suku Kata "Ba-Bi-Bu" Bersama Kucing Lucu',
-    grade: 1,
-    subject: 'Bahasa Indonesia Bertutur',
-    phase: 'Fase A (Kls 1-2)',
-    icon: 'BookOpen',
-    color: 'from-sky-400 to-blue-600',
-    summary: 'Membaca suku kata dengan nyanyian gembira agar membaca buku cerita jadi sangat mudah dan menyenangkan.',
-    visualAnalogy: 'Merangkai huruf b dan a menjadi "ba" seperti menyusun dua balok lego warna-warni!',
-    realWorldExample: 'Mengeja kata "B-U-K-U" pada sampul buku ceritamu sendiri.',
-    characterValue: 'Semangat belajar membaca dan gemar bertanya hal baru.',
-    funFact: 'Membaca buku cerita 10 menit setiap hari membuat otakmu lebih cerdas dan kreatif!',
-    learningSteps: [
-      'Kenali bunyi huruf vokal: A, I, U, E, O.',
-      'Gabungkan huruf konsonan B dengan vokal: ba, bi, bu, be, bo.',
-      'Baca kata-kata sederhana: baju, bola, buku.'
-    ]
-  },
-  {
-    id: 'pai-rukun-1',
-    title: 'Rukun Iman & Menyayangi Ciptaan Allah',
-    grade: 1,
-    subject: 'Pendidikan Agama Islam (PAI)',
-    phase: 'Fase A (Kls 1-2)',
-    icon: 'HeartHandshake',
-    color: 'from-teal-400 to-emerald-600',
-    summary: 'Mengenal 6 rukun iman dengan lagu ceria dan membiasakan diri menyayangi kucing serta tanaman.',
-    visualAnalogy: 'Rukun iman itu seperti pondasi rumah yang kokoh, membuat hati kita tenang dan selalu berbuat baik.',
-    realWorldExample: 'Memberi makan kucing jalanan yang lapar dan menyiram bunga di pekarangan rumah.',
-    characterValue: 'Kasih sayang (Rahman) kepada seluruh makhluk hidup di bumi.',
-    funFact: 'Kucing adalah hewan kesayangan Nabi Muhammad SAW yang selalu dijaga dengan penuh kelembutan!',
-    learningSteps: [
-      'Hafalkan 6 rukun iman melalui nyanyian merdu.',
-      'Biasakan mengucap Bismillah sebelum melakukan kebaikan.',
-      'Ucapkan Alhamdulillah saat mendapat nikmat dan kebahagiaan.'
-    ]
-  },
-
-  // =================== KELAS 2 (FASE A) ===================
-  {
     id: 'mat-penjumlahan-2',
-    title: 'Penjumlahan Kelereng Ceria (1-100)',
+    title: 'Penjumlahan & Pengurangan Puluhan (1-100)',
     grade: 2,
     subject: 'Matematika Ceria',
     phase: 'Fase A (Kls 1-2)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Menjumlahkan dan mengurangkan puluhan dengan cara mengelompokkan kantong kelereng secara cepat.',
-    visualAnalogy: 'Menjumlahkan puluhan seperti menumpuk koin sepuluh-sepuluh, sangat rapi dan mudah!',
-    realWorldExample: 'Menghitung tabungan receh koin di celengan ayam buatan sendiri.',
+    summary: 'Menjumlahkan dan mengurangkan bilangan dua angka dengan teknik menyimpan dan meminjam yang mudah.',
+    visualAnalogy: 'Menjumlahkan puluhan seperti menumpuk koin sepuluh-sepuluh, sangat rapi dan cepat dihitung!',
+    realWorldExample: 'Menghitung total tabungan receh koin di celengan ayam buatan sendiri.',
     characterValue: 'Hemat, cermat, dan gemar menabung sejak kecil.',
     funFact: 'Celengan pertama di dunia dibuat berbentuk babi dan ayam dari tanah liat ratusan tahun lalu!',
     learningSteps: [
-      'Pahami nilai tempat: satuan dan puluhan.',
+      'Pahami nilai tempat: satuan berada di kanan dan puluhan di sebelah kiri.',
       'Jumlahkan satuan terlebih dahulu, baru kemudian puluhannya.',
       'Gunakan teknik menyimpan jika hasil satuan melebihi angka 9.'
     ]
   },
   {
-    id: 'ipas-hewan-2',
-    title: 'Mengenal Hewan Jinak dan Liar di Sekitar Kita',
-    grade: 2,
-    subject: 'IPAS Petualang Alam',
-    phase: 'Fase A (Kls 1-2)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Membedakan hewan peliharaan jinak yang aman dan hewan liar yang harus kita jaga habitatnya di hutan.',
-    visualAnalogy: 'Hewan peliharaan seperti teman bermain di rumah, sedangkan hewan liar adalah penjaga keseimbangan hutan rimba!',
-    realWorldExample: 'Memelihara ikan cupang atau kelinci di pekarangan dengan membersihkan kandangnya teratur.',
-    characterValue: 'Tanggung jawab merawat hewan dan melestarikan alam.',
-    funFact: 'Kelinci melompat gembira berputar di udara yang disebut "binky" saat merasa sangat bahagia!',
-    learningSteps: [
-      'Sebutkan 3 contoh hewan peliharaan jinak di sekitar kita.',
-      'Sebutkan 3 contoh hewan liar yang hidup bebas di hutan.',
-      'Pelajari makanan favorit masing-masing hewan (rumput, daging, biji).'
-    ]
-  },
-
-  // =================== KELAS 3 (FASE B) ===================
-  {
     id: 'mat-perkalian-3',
-    title: 'Trik Mudah Perkalian dengan Konsep Penjumlahan Berulang',
+    title: 'Trik Kilat Perkalian & Pembagian Dasar',
     grade: 3,
     subject: 'Matematika Ceria',
     phase: 'Fase B (Kls 3-4)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Menguasai perkalian dasar dengan membayangkan keranjang apel: 3 x 4 artinya ada 3 keranjang berisi 4 apel.',
+    summary: 'Menguasai perkalian dasar dengan konsep penjumlahan berulang serta pembagian adil tanpa menghafal kaku.',
     visualAnalogy: 'Perkalian adalah jalan pintas penjumlahan yang sangat cepat bagaikan kereta kilat!',
     realWorldExample: 'Membeli 4 bungkus roti yang masing-masing berisi 3 kue bolu cokelat lezat.',
     characterValue: 'Ketekunan dan rasa percaya diri menyelesaikan tantangan angka.',
     funFact: 'Tabel perkalian pertama kali ditemukan pada lembaran bambu di Tiongkok kuno lebih dari 2.300 tahun lalu!',
     learningSteps: [
       'Ubah perkalian menjadi penjumlahan berulang (misal: 3 x 4 = 4 + 4 + 4).',
-      'Gunakan jari tangan untuk menghitung kelipatan dengan cepat.',
-      'Latih daya ingatmu dengan teka-teki perkalian ceria!'
+      'Gunakan trik jari tangan untuk menghitung kelipatan 6 sampai 9 dengan cepat.',
+      'Pahami bahwa pembagian adalah kebalikan dari perkalian.'
     ]
   },
-  {
-    id: 'ipas-wujud-3',
-    title: 'Menyelidiki Wujud Benda: Padat, Cair, dan Gas di Dapur',
-    grade: 3,
-    subject: 'IPAS Petualang Alam',
-    phase: 'Fase B (Kls 3-4)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Melihat keajaiban es batu yang mencair menjadi air dan menguap menjadi asap uap saat dipanaskan ibu di dapur.',
-    visualAnalogy: 'Partikel benda padat berpegangan tangan erat, partikel cair berdansa santai, dan partikel gas terbang bebas!',
-    realWorldExample: 'Mengamati es sirup manis yang mencair saat kita bermain di siang hari yang terik.',
-    characterValue: 'Rasa ingin tahu ilmiah dan kehati-hatian menggunakan benda panas.',
-    funFact: 'Air adalah satu-satunya zat di bumi yang bisa ditemukan alami dalam wujud padat, cair, dan gas sekaligus!',
-    learningSteps: [
-      'Amati es batu (padat) yang bentuknya tetap.',
-      'Biarkan di udara hangat hingga mencair menjadi air (cair) yang mengikuti bentuk wadah.',
-      'Perhatikan uap air (gas) saat air dimasak hingga mendidih.'
-    ]
-  },
-
-  // =================== KELAS 4 (FASE B) ===================
   {
     id: 'mat-pecahan-4',
     title: 'Pecahan Senilai dengan Martabak Manis',
@@ -168,7 +67,7 @@ export const INITIAL_TOPICS: CurriculumTopic[] = [
     phase: 'Fase B (Kls 3-4)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Mengenal pecahan senilai dengan cara memotong makanan favorit kita bersama teman dan keluarga.',
+    summary: 'Mengenal pecahan senilai, membandingkan pecahan, dan menyederhanakan pecahan dengan media benda konkret.',
     visualAnalogy: '1 loyang martabak dipotong 4 (1/4) memiliki ukuran sama persis jika dipotong menjadi 8 lalu kita mengambil 2 bagian (2/8).',
     realWorldExample: 'Membagi martabak manis untuk adik dan kakak di rumah secara adil.',
     characterValue: 'Keadilan dan berbagi rezeki dengan ikhlas.',
@@ -176,88 +75,28 @@ export const INITIAL_TOPICS: CurriculumTopic[] = [
     learningSteps: [
       'Pahami pembilang (bagian atas) adalah bagian yang kita miliki.',
       'Pahami penyebut (bagian bawah) adalah total semua potongan yang ada.',
-      'Kalikan pembilang dan penyebut dengan angka yang sama untuk membuat pecahan senilai!'
+      'Kalikan atau bagi pembilang dan penyebut dengan angka yang sama untuk membuat pecahan senilai!'
     ]
   },
   {
-    id: 'ipas-tumbuhan-4',
-    title: 'Bagian Tubuh Tumbuhan & Rahasia Fotosintesis',
+    id: 'mat-kpk-fpb-4',
+    title: 'Rahasia KPK, FPB & Bilangan Prima Ceria',
     grade: 4,
-    subject: 'IPAS Petualang Alam',
+    subject: 'Matematika Ceria',
     phase: 'Fase B (Kls 3-4)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Menyelidiki bagaimana tumbuhan di sekitar madrasah dan rumah memasak makanannya sendiri menggunakan sinar matahari.',
-    visualAnalogy: 'Daun itu seperti dapur mungil tanaman! Klorofil adalah kokinya, cahaya matahari adalah kompornya, dan air adalah bahan masakannya.',
-    realWorldExample: 'Mengamati tanaman lidah buaya atau pohon mangga di halaman rumah yang segar setelah disiram di pagi hari.',
-    characterValue: 'Rasa syukur atas karunia alam dan kepedulian merawat tanaman.',
-    funFact: 'Saat memasak makanan melalui fotosintesis, tumbuhan menghasilkan oksigen bersih yang kita hirup setiap detik!',
+    icon: 'PieChart',
+    color: 'from-orange-400 to-rose-500',
+    summary: 'Menentukan Kelipatan Persekutuan Terkecil (KPK) dan Faktor Persekutuan Terbesar (FPB) memakai pohon faktor & tabel sengkedan.',
+    visualAnalogy: 'KPK itu seperti mencari kapan dua pelari bertemu lagi di garis start, sedangkan FPB adalah membagi parcel kue sama rata ke sebanyak mungkin teman!',
+    realWorldExample: 'Membagi 12 pensil dan 18 buku tulis ke dalam paket hadiah terbanyak dengan isi yang sama rata.',
+    characterValue: 'Keadilan membagi tugas dan keteraturan mengatur jadwal harian.',
+    funFact: 'Angka 2 adalah satu-satunya bilangan prima yang bernilai genap di seluruh dunia matematika!',
     learningSteps: [
-      'Kenali Akar: Penyerap air dan zat hara dari dalam tanah.',
-      'Kenali Batang: Pipa penyalur makanan ke seluruh tubuh tumbuhan.',
-      'Kenali Daun: Tempat memasak makanan dengan bantuan cahaya mentari.',
-      'Kenali Bunga & Buah: Tempat perkembangbiakan dan penyimpanan cadangan makanan.'
+      'Kenali bilangan prima awal: 2, 3, 5, 7, 11, 13.',
+      'Buat pohon faktor atau tabel pembagian prima dari kedua bilangan.',
+      'Gunakan rumus KPK (ambil semua faktor pangkat terbesar) dan FPB (ambil faktor kembar pangkat terkecil).'
     ]
   },
-  {
-    id: 'b-indo-dongeng-4',
-    title: 'Membaca Dongeng Nusantara & Menemukan Pesan Bijak',
-    grade: 4,
-    subject: 'Bahasa Indonesia Bertutur',
-    phase: 'Fase B (Kls 3-4)',
-    icon: 'BookOpen',
-    color: 'from-sky-400 to-blue-600',
-    summary: 'Menikmati cerita rakyat nusantara, memahami watak tokoh, dan mengambil hikmah budi pekerti yang baik.',
-    visualAnalogy: 'Membaca cerita itu seperti memakai teropong ajaib yang membawa kita bertualang ke desa-desa indah masa lampau.',
-    realWorldExample: 'Belajar dari dongeng Kancil yang menggunakan kecerdikannya untuk menolong sesama binatang dari bahaya banjir.',
-    characterValue: 'Kejujuran dan menggunakan kecerdasan untuk menolong sesama, bukan untuk menjahili orang lain.',
-    funFact: 'Indonesia memiliki lebih dari seribu dongeng dan legenda rakyat dari Sabang sampai Merauke!',
-    learningSteps: [
-      'Kenali Tokoh Utama: Siapa yang diceritakan dalam dongeng.',
-      'Temukan Masalah: Apa kesulitan yang dihadapi sang tokoh.',
-      'Petik Amanat: Nilai kebaikan apa yang bisa kita tiru dalam kehidupan sehari-hari.'
-    ]
-  },
-  {
-    id: 'pai-akhlak-4',
-    title: 'Adab Berbakti kepada Orang Tua & Guru',
-    grade: 4,
-    subject: 'Pendidikan Agama Islam (PAI)',
-    phase: 'Fase B (Kls 3-4)',
-    icon: 'HeartHandshake',
-    color: 'from-teal-400 to-emerald-600',
-    summary: 'Mempraktikkan tutur kata yang santun, mendoakan kedua orang tua, dan mendengarkan nasihat guru dengan hormat.',
-    visualAnalogy: 'Doa anak yang salih dan berbakti itu bagaikan payung sejuk yang melindungi orang tua di dunia dan di akhirat.',
-    realWorldExample: 'Mencium tangan ayah bunda sebelum berangkat sekolah dan mengucap salam dengan senyuman hangat.',
-    characterValue: 'Birrul Walidain (berbakti), kesantunan, dan rasa hormat yang mendalam.',
-    funFact: 'Senyuman tulus kepada sesama dan orang tua dicatat sebagai amalan sedekah yang bernilai tinggi!',
-    learningSteps: [
-      'Bicara dengan suara lembut dan tidak membentak.',
-      'Membantu tugas ringan di rumah tanpa mengeluh.',
-      'Menghafal doa harian untuk kebaikan kedua orang tua.'
-    ]
-  },
-  {
-    id: 'pancasila-gotongroyong-4',
-    title: 'Gotong Royong & Kerukunan di Lingkungan Sekitar',
-    grade: 4,
-    subject: 'Pendidikan Pancasila',
-    phase: 'Fase B (Kls 3-4)',
-    icon: 'Users',
-    color: 'from-rose-400 to-red-500',
-    summary: 'Menerapkan nilai luhur Pancasila sila ke-3 dalam kerja bakti membersihkan lingkungan dan saling tolong-menolong.',
-    visualAnalogy: 'Satu lidi mudah sekali dipatahkan, tapi jika diikat menjadi sapu lidi yang banyak, ia bisa membersihkan halaman yang sangat luas!',
-    realWorldExample: 'Ikut kerja bakti membersihkan selokan di komplek atau merapikan meja piket kelas bersama teman.',
-    characterValue: 'Persatuan, kekeluargaan, dan rela berkorban untuk kepentingan bersama.',
-    funFact: 'Istilah "Gotong Royong" adalah ciri khas luhur bangsa Indonesia yang sangat dikagumi oleh masyarakat dunia.',
-    learningSteps: [
-      'Saling menghargai tanpa membeda-bedakan suku, agama, dan asal daerah.',
-      'Bekerja sama menyelesaikan tugas kelompok di kelas.',
-      'Membantu tetangga yang membutuhkan dengan tangan terbuka.'
-    ]
-  },
-
-  // =================== KELAS 5 (FASE C) ===================
   {
     id: 'mat-pecahancampuran-5',
     title: 'Operasi Pecahan Campuran & Perbandingan Skala',
@@ -266,47 +105,26 @@ export const INITIAL_TOPICS: CurriculumTopic[] = [
     phase: 'Fase C (Kls 5-6)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Memecahkan soal cerita matematika pecahan campuran dan membaca skala peta denah madrasah.',
-    visualAnalogy: 'Skala peta itu seperti pintu Doraemon yang mengecilkan pulau besar Indonesia ke dalam selembar kertas atlas!',
-    realWorldExample: 'Menghitung jarak sebenarnya dari rumah ke sekolah menggunakan peta Google Maps dan skala 1:10.000.',
+    summary: 'Memecahkan soal cerita operasi hitung pecahan campuran, desimal, persen, dan membaca skala peta denah.',
+    visualAnalogy: 'Skala peta itu seperti pintu ajaib yang mengecilkan pulau besar Indonesia ke dalam selembar kertas atlas!',
+    realWorldExample: 'Menghitung jarak sebenarnya dari rumah ke sekolah menggunakan denah berskala 1:10.000.',
     characterValue: 'Penalaran kritis dan ketepatan berhitung matematis.',
     funFact: 'Peta pertama yang dibuat manusia digambar di atas tanah liat Babilonia lebih dari 2.500 tahun lalu!',
     learningSteps: [
-      'Samakan penyebut sebelum menjumlahkan pecahan tidak senilai.',
-      'Ubah pecahan campuran menjadi pecahan biasa terlebih dahulu.',
-      'Gunakan perbandingan untuk menghitung jarak pada peta.'
+      'Samakan penyebut menggunakan KPK sebelum menjumlahkan pecahan tidak senilai.',
+      'Ubah pecahan campuran menjadi pecahan biasa sebelum melakukan perkalian atau pembagian.',
+      'Gunakan segitiga ajaib Skala (JP = S x JS) untuk menghitung jarak sebenarnya.'
     ]
   },
-  {
-    id: 'ipas-pernapasan-5',
-    title: 'Sistem Pernapasan Manusia: Hidung hingga Paru-paru',
-    grade: 5,
-    subject: 'IPAS Petualang Alam',
-    phase: 'Fase C (Kls 5-6)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Menelusuri perjalanan udara bersih yang masuk ke trakea dan bertukar oksigen di dalam gelembung alveolus paru-paru.',
-    visualAnalogy: 'Paru-paru kita bagaikan pohon terbalik di dalam dada; cabangnya adalah bronkus dan buahnya adalah jutaan kantung alveolus!',
-    realWorldExample: 'Menghirup udara segar di pegunungan dan merasakan dada mengembang lega saat berolahraga pagi.',
-    characterValue: 'Menjaga kesehatan organ tubuh dan menjauhi asap rokok / polusi udara.',
-    funFact: 'Paru-paru manusia memiliki luas permukaan setara dengan setengah lapangan tenis jika dibentangkan!',
-    learningSteps: [
-      'Pahami urutan pernapasan: Hidung -> Faring -> Trakea -> Bronkus -> Alveolus.',
-      'Ketahui fungsi bulu hidung menyaring debu dan kotoran.',
-      'Praktikkan latihan napas dalam untuk meredakan rasa cemas dan lelah.'
-    ]
-  },
-
-  // =================== KELAS 6 (FASE C) ===================
   {
     id: 'mat-bangunruang-6',
-    title: 'Volume & Luas Permukaan Kubus serta Balok',
+    title: 'Volume, Luas Permukaan Kubus & Balok',
     grade: 6,
     subject: 'Matematika Ceria',
     phase: 'Fase C (Kls 5-6)',
     icon: 'PieChart',
     color: 'from-amber-400 to-orange-500',
-    summary: 'Menghitung kapasitas air di dalam akuarium berbentuk balok dan menghitung sisi kubus ajaib Rubik.',
+    summary: 'Menghitung kapasitas air di dalam akuarium berbentuk balok, luas jaring-jaring, dan volume kubus satuan.',
     visualAnalogy: 'Menghitung volume balok seperti mengisi kardus besar dengan kubus-kubus kecil satuan sampai penuh!',
     realWorldExample: 'Menghitung berapa liter air yang dibutuhkan untuk mengisi penuh bak mandi di rumah.',
     characterValue: 'Ketelitian arsitektur dan pemanfaatan ruang yang efisien.',
@@ -314,102 +132,26 @@ export const INITIAL_TOPICS: CurriculumTopic[] = [
     learningSteps: [
       'Ketahui rumus volume kubus: V = s x s x s.',
       'Ketahui rumus volume balok: V = panjang x lebar x tinggi.',
-      'Konversikan satuan cm kubik ke dalam liter (1 liter = 1.000 cm3).'
+      'Konversikan satuan cm kubik ke dalam liter (1 liter = 1.000 cm³).'
     ]
   },
   {
-    id: 'ipas-tatasurya-6',
-    title: 'Petualangan Tata Surya: Mengitari Matahari & Planet-planet',
+    id: 'mat-statistika-6',
+    title: 'Membaca Diagram, Rata-rata (Mean) & Logika ANBK',
     grade: 6,
-    subject: 'IPAS Petualang Alam',
+    subject: 'Matematika Ceria',
     phase: 'Fase C (Kls 5-6)',
-    icon: 'Sprout',
-    color: 'from-emerald-400 to-teal-600',
-    summary: 'Mengenal 8 planet agung pengeliling matahari, orbit lintasan gravitasi, dan satelit bulan penjaga malam bumi.',
-    visualAnalogy: 'Tata surya kita bagaikan komedi putar raksasa di angkasa luar yang berputar teratur tanpa pernah bertubrukan!',
-    realWorldExample: 'Mengamati terjadinya siang dan malam akibat rotasi bumi serta pergantian tahun akibat revolusi bumi.',
-    characterValue: 'Kekaguman luar biasa atas keteraturan alam semesta ciptaan Sang Maha Kuasa.',
-    funFact: 'Satu hari di planet Venus lebih lama daripada satu tahun di planet tersebut karena ia berputar sangat lambat!',
+    icon: 'PieChart',
+    color: 'from-teal-500 to-emerald-600',
+    summary: 'Mengolah data hasil survei kelas menjadi diagram batang, mencari nilai rata-rata (mean), median, dan modus.',
+    visualAnalogy: 'Rata-rata (mean) itu seperti meratakan tinggi tumpukan balok dari beberapa teman agar semuanya sama tinggi!',
+    realWorldExample: 'Menghitung nilai rata-rata Try Out Matematika selama 4 minggu berturut-turut.',
+    characterValue: 'Kejujuran menyajikan data apa adanya tanpa memanipulasi angka.',
+    funFact: 'Diagram lingkaran pertama kali dipopulerkan pada tahun 1801 untuk membandingkan luas wilayah secara visual!',
     learningSteps: [
-      'Urutkan 8 planet dari yang terdekat ke matahari: Merkurius, Venus, Bumi, Mars, Yupiter, Saturnus, Uranus, Neptunus.',
-      'Bedakan antara rotasi (berputar pada poros) dan revolusi (mengelilingi matahari).',
-      'Pahami mengapa bumi adalah satu-satunya planet yang memiliki air cair dan kehidupan.'
-    ]
-  },
-  {
-    id: 'akidah-adab-3',
-    title: 'Adab Mulia Terhadap Guru & Sahabat di Madrasah',
-    grade: 3,
-    subject: 'Akidah Akhlak (Khusus MI)',
-    phase: 'Fase B (Kls 3-4)',
-    icon: 'HeartHandshake',
-    color: 'from-teal-500 to-emerald-700',
-    summary: 'Mempraktikkan adab santun saat berbicara dengan ustadz/ustadzah, mengucapkan salam, serta tidak memotong pembicaraan teman.',
-    visualAnalogy: 'Adab yang baik bagaikan wewangian kesturi yang membuat siapa saja di dekat kita merasa nyaman dan bahagia.',
-    realWorldExample: 'Mengucapkan "Assalamu’alaikum" sambil tersenyum ramah dan membungkuk hormat saat berpapasan dengan bapak/ibu guru di lorong madrasah.',
-    characterValue: 'Tawadhu’ (rendah hati), hormat kepada ilmu dan pendidik, serta menyebarkan kedamaian.',
-    funFact: 'Imam Malik rahimahullah berpesan: "Pelajarilah adab terlebih dahulu sebelum engkau mempelajari ilmu!"',
-    learningSteps: [
-      'Ucapkan salam dengan suara jelas dan lembut saat bertemu guru.',
-      'Dengarkan penjelasan guru di kelas tanpa berbicara sendiri atau mengganggu teman.',
-      'Beri ruang dan bantu teman yang membutuhkan bantuan belajar tanpa meremehkan.'
-    ]
-  },
-  {
-    id: 'akidah-asmaulhusna-5',
-    title: 'Mengenal & Meneladani Asmaul Husna: Ar-Rahman, Ar-Rahim, & Al-Kariim',
-    grade: 5,
-    subject: 'Akidah Akhlak (Khusus MI)',
-    phase: 'Fase C (Kls 5-6)',
-    icon: 'Sparkles',
-    color: 'from-emerald-500 to-teal-800',
-    summary: 'Meresapi makna nama-nama indah Allah SWT dan membiasakan diri menjadi pribadi yang pengasih, penyayang, dan dermawan.',
-    visualAnalogy: 'Asmaul Husna bagaikan bintang gemerlap di langit malam yang menerangi jalan hati kita agar selalu memilih jalan kebaikan.',
-    realWorldExample: 'Menyisihkan uang saku untuk kotak infak jumat madrasah atau membantu kawan yang lupa membawa bekal makan siang.',
-    characterValue: 'Kedermawanan, empati sosial yang tinggi, dan ketulusan berbagi tanpa pamrih.',
-    funFact: 'Barangsiapa menghafal dan memahami 99 Asmaul Husna serta mengamalkannya dalam kehidupan, Allah menjanjikan surga yang penuh kenikmatan!',
-    learningSteps: [
-      'Pahami makna Ar-Rahman (Maha Pengasih kepada seluruh makhluk) dan Ar-Rahim (Maha Penyayang kepada orang beriman).',
-      'Pahami makna Al-Kariim (Maha Mulia dan Maha Dermawan tanpa batas).',
-      'Praktikkan sifat mulia ini dengan saling menolong dalam kebaikan di kelas.'
-    ]
-  },
-  {
-    id: 'pancasila-simbol-2',
-    title: 'Mengenal 5 Simbol Garuda Pancasila & Kerukunan Hidup',
-    grade: 2,
-    subject: 'Pendidikan Pancasila',
-    phase: 'Fase A (Kls 1-2)',
-    icon: 'Award',
-    color: 'from-rose-500 to-amber-600',
-    summary: 'Mengenal perisai dada burung Garuda: Bintang, Rantai, Pohon Beringin, Kepala Banteng, serta Padi dan Kapas.',
-    visualAnalogy: 'Perisai Garuda seperti tameng ksatria kebaikan yang menjaga persaudaraan seluruh anak bangsa dari Sabang sampai Merauke!',
-    realWorldExample: 'Bermain lompat tali atau kelereng bersama kawan yang berbeda suku dan agama dengan penuh kerukunan.',
-    characterValue: 'Toleransi, persatuan bangsa, dan cinta tanah air sejak usia dini.',
-    funFact: 'Jumlah bulu pada sayap Garuda Pancasila berjumlah 17, ekor 8, pangkal ekor 19, dan leher 45, melambangkan tanggal 17 Agustus 1945!',
-    learningSteps: [
-      'Sebutkan 5 lambang pada perisai Garuda Pancasila secara berurutan.',
-      'Hubungkan lambang Bintang dengan sikap rajin berdoa sebelum belajar.',
-      'Hubungkan lambang Pohon Beringin dengan sikap menjaga kerukunan antarteman.'
-    ]
-  },
-  {
-    id: 'b-indo-pantun-5',
-    title: 'Berbalas Pantun Nasihat & Puisi Keindahan Alam Nusantara',
-    grade: 5,
-    subject: 'Bahasa Indonesia Bertutur',
-    phase: 'Fase C (Kls 5-6)',
-    icon: 'BookOpen',
-    color: 'from-blue-500 to-indigo-600',
-    summary: 'Mengekspresikan gagasan dan nasihat luhur melalui seni pantun tradisional berima rima a-b-a-b yang santun dan memesona.',
-    visualAnalogy: 'Pantun itu bagaikan teka-teki berirama indah; dua baris pertama membuka jalan, dua baris berikutnya menyampaikan mutiara pesan!',
-    realWorldExample: 'Membacakan pantun jenaka dan nasihat saat pertunjukan seni madrasah atau saat berdiskusi kelompok di kelas.',
-    characterValue: 'Kecintaan pada warisan sastra luhur bangsa dan kesantunan bertutur kata.',
-    funFact: 'Pantun telah diakui oleh UNESCO sebagai Warisan Budaya Takbenda Dunia dari Indonesia sejak tahun 2020!',
-    learningSteps: [
-      'Pahami ciri pantun: memiliki 4 baris, baris 1-2 adalah sampiran, baris 3-4 adalah isi.',
-      'Perhatikan rima akhir yang berpola a-b-a-b.',
-      'Ciptakan 1 bait pantun nasihat rajin belajar untuk sahabat karibmu.'
+      'Kumpulkan dan urutkan data dari angka terkecil sampai terbesar.',
+      'Hitung Mean dengan menjumlahkan semua data lalu dibagi banyaknya data.',
+      'Temukan Modus (angka yang paling sering muncul) dan Median (nilai tengah).'
     ]
   }
 ];
@@ -419,42 +161,42 @@ export const INITIAL_BADGES: Badge[] = [
     id: 'bintang-kejujuran',
     name: 'Bintang Kejujuran',
     icon: 'ShieldCheck',
-    description: 'Selalu bersikap jujur saat kuis dan mengakui kesalahan dengan berani.',
+    description: 'Selalu bersikap jujur saat Try Out Matematika tanpa melihat kunci sebelum selesai.',
     unlocked: true,
     unlockedDate: '28 Oktober 2026',
     category: 'Karakter'
   },
   {
-    id: 'penjelajah-alam',
-    name: 'Penjelajah Sains Cilik',
+    id: 'ahli-kpk-fpb',
+    name: 'Master KPK & FPB',
     icon: 'Compass',
-    description: 'Menyelesaikan 3 modul penyelidikan alam dan fotosintesis tanaman.',
+    description: 'Berhasil meraih skor 100 pada Try Out Operasi Hitung, KPK & FPB Ceria.',
     unlocked: true,
     unlockedDate: '29 Oktober 2026',
     category: 'Akademik'
   },
   {
     id: 'jagoan-hitung',
-    name: 'Jagoan Hitung Ceria',
+    name: 'Jagoan Pecahan Ceria',
     icon: 'Calculator',
-    description: 'Mampu memecahkan teka-teki pecahan martabak manis.',
+    description: 'Mampu memecahkan teka-teki pecahan senilai martabak manis dengan tepat.',
     unlocked: true,
     unlockedDate: '30 Oktober 2026',
     category: 'Akademik'
   },
   {
     id: 'sahabat-peduli',
-    name: 'Sahabat Gotong Royong',
+    name: 'Mentor Kelompok Cilik',
     icon: 'Heart',
-    description: 'Membantu teman sekelas dan aktif dalam tugas kelompok madrasah.',
+    description: 'Membantu teman sekelompok memahami langkah soal cerita di kelas bimbel.',
     unlocked: false,
     category: 'Karakter'
   },
   {
-    id: 'kutubuku-rajin',
-    name: 'Petualang Cerita Nusantara',
+    id: 'juara-anbk',
+    name: 'Penjelajah Numerasi HOTS',
     icon: 'Sparkles',
-    description: 'Membaca 5 dongeng tradisional dan merangkum pesan bijaknya.',
+    description: 'Menyelesaikan seluruh paket Try Out Matematika & modul kelas lanjutan.',
     unlocked: false,
     category: 'Kreativitas'
   }
@@ -468,17 +210,21 @@ export const INITIAL_STUDENT: StudentProfile = {
   avatar: '👧',
   stars: 135,
   streakDays: 6,
-  completedTopicIds: ['mat-pecahan-4', 'ipas-tumbuhan-4'],
+  completedTopicIds: ['mat-pecahan-4', 'mat-perkalian-3'],
   badges: INITIAL_BADGES,
-  hobby: 'Membaca Dongeng & Mengamati Tanaman',
-  favoriteSubject: 'IPAS Petualang Alam',
-  bio: 'Aku ingin menjadi penjelajah sains cilik yang jujur, ceria, dan gemar menolong teman!',
+  hobby: 'Teka-teki Angka & Permainan Logika',
+  favoriteSubject: 'Matematika Ceria',
+  bio: 'Aku ingin jago berhitung cepat, teliti membaca soal cerita, dan selalu jujur!',
+  bimbelProgram: 'Intensif PTS & PAS',
+  bimbelGroup: 'Kelompok Bintang Matematika (Maks. 8 Siswa)',
+  targetScore: 90,
+  tryOutHistory: INITIAL_TRYOUT_RESULTS,
   parentMessages: [
     {
       id: 'msg-1',
       from: 'Bunda & Ayah',
       sticker: '🌟',
-      message: 'Salsa sayang, Bunda bangga sekali melihatmu rajin membaca buku dongeng semalam! Tetap semangat ya nak, jangan lupa berdoa sebelum belajar. Love you!',
+      message: 'Salsa sayang, Bunda bangga sekali melihatmu tekun berlatih pecahan semalam! Tetap semangat ya nak, jangan lupa berdoa sebelum belajar. Love you!',
       date: 'Hari ini, 07:15 WIB',
       read: false
     },
@@ -486,65 +232,49 @@ export const INITIAL_STUDENT: StudentProfile = {
       id: 'msg-2',
       from: 'Ayah',
       sticker: '🚀',
-      message: 'Nanti sore sepulang dari kantor, Ayah bawakan martabak manis ya! Kita coba potong bareng-bareng sambil belajar pecahan senilai seperti di Kelas Pintar!',
+      message: 'Nanti sore sepulang dari kantor, Ayah bawakan martabak manis ya! Kita coba potong bareng-bareng sambil belajar pecahan senilai seperti di Bimbel Kelas Pintar!',
       date: 'Kemarin, 16:30 WIB',
       read: true
     }
   ]
 };
 
-// =================== SOAL KUIS SESUAI TINGKAT KELAS 1 s/d 6 ===================
+// =================== SOAL KUIS CERIA MATEMATIKA ===================
 export const GRADE_QUIZZES: Record<GradeLevel, QuizQuestion[]> = {
   1: [
     {
       id: 101,
-      question: 'Jika Salsa memiliki 3 buah jeruk manis di piring, lalu Bunda memberikan lagi 2 buah jeruk, berapa jumlah seluruh jeruk Salsa sekarang?',
-      options: ['4 buah jeruk', '5 buah jeruk', '6 buah jeruk', '7 buah jeruk'],
+      question: 'Jika Salsa memiliki 7 buah jeruk manis di piring, lalu Bunda memberikan lagi 5 buah jeruk, berapa jumlah seluruh jeruk Salsa sekarang?',
+      options: ['11 buah jeruk', '12 buah jeruk', '13 buah jeruk', '14 buah jeruk'],
       correctIndex: 1,
-      hint: 'Coba hitung dengan jarimu: mulai dari 3, lalu lanjutkan hitung dua langkah: 4, 5!',
-      explanation: 'Hebat sekali! 3 + 2 = 5 buah jeruk manis. Jarimu pintar berhitung!'
+      hint: 'Mulai dari angka 7 di kepala, lalu hitung maju 5 langkah menggunakan jarimu: 8, 9, 10, 11, 12!',
+      explanation: 'Hebat sekali! 7 + 5 = 12 buah jeruk manis. Kamu teliti berhitung!'
     },
     {
       id: 102,
-      question: 'Bagian tubuh manakah yang kita gunakan untuk melihat pelangi yang indah di langit?',
-      options: ['Telinga', 'Mata', 'Hidung', 'Lidah'],
+      question: 'Pada bilangan 18, angka yang menempati nilai puluhan adalah...',
+      options: ['8', '1', '10', '18'],
       correctIndex: 1,
-      hint: 'Indra ini ada dua di wajahmu dan memiliki bulu mata yang lentik!',
-      explanation: 'Bintang lima! Mata adalah indra penglihatan karunia Tuhan untuk melihat keindahan dunia.'
-    },
-    {
-      id: 103,
-      question: 'Sebelum mulai makan bersama keluarga di meja makan, adab terpuji yang sebaiknya kita ucapkan adalah...',
-      options: ['Mengeluh lauknya', 'Membaca Bismillah dan berdoa', 'Langsung makan terburu-buru', 'Bermain telepon genggam'],
-      correctIndex: 1,
-      hint: 'Membaca nama Allah membuat makanan kita menjadi berkah dan sehat!',
-      explanation: 'Alhamdulillah! Mengucap Bismillah dan berdoa sebelum makan adalah adab mulia anak saleh.'
+      hint: 'Angka di sebelah kiri menunjukkan puluhan (1 puluhan = 10) dan angka kanan adalah satuan!',
+      explanation: 'Bintang lima! Pada angka 18, angka 1 bernilai 1 puluhan (10) dan angka 8 bernilai 8 satuan.'
     }
   ],
   2: [
     {
       id: 201,
-      question: 'Berapakah hasil dari 25 butir kelereng ditambah 15 butir kelereng?',
-      options: ['30 kelereng', '35 kelereng', '40 kelereng', '45 kelereng'],
+      question: 'Berapakah hasil dari 25 butir kelereng ditambah 17 butir kelereng?',
+      options: ['32 kelereng', '40 kelereng', '42 kelereng', '45 kelereng'],
       correctIndex: 2,
-      hint: 'Jumlahkan satuannya dulu: 5 + 5 = 10 (simpan 1). Lalu puluhannya: 2 + 1 + 1 = 4!',
-      explanation: 'Tepat sekali! 25 + 15 = 40 butir kelereng. Kamu jagoan berhitung yang teliti!'
+      hint: 'Jumlahkan satuannya dulu: 5 + 7 = 12 (tulis 2, simpan 1). Lalu puluhannya: 2 + 1 + 1 = 4!',
+      explanation: 'Tepat sekali! 25 + 17 = 42 butir kelereng. Kamu jagoan berhitung yang teliti!'
     },
     {
       id: 202,
-      question: 'Manakah di antara hewan berikut yang termasuk hewan jinak dan aman dipelihara di pekarangan rumah?',
-      options: ['Singa hutan', 'Kelinci manis', 'Ular kobra', 'Buaya muara'],
-      correctIndex: 1,
-      hint: 'Hewan ini suka melompat-lompat dan gemar memakan wortel segar!',
-      explanation: 'Bagus sekali! Kelinci adalah hewan jinak pemakan tumbuhan yang sangat ramah untuk dipelihara.'
-    },
-    {
-      id: 203,
-      question: 'Saat teman sekelasmu terjatuh saat lari pagi di lapangan, sikap terpuji yang kamu lakukan adalah...',
-      options: ['Menertawakannya bersama teman', 'Segera menolongnya berdiri dan membawanya ke UKS', 'Pura-pura tidak melihat', 'Memarahinya'],
-      correctIndex: 1,
-      hint: 'Tolong-menolong adalah wujud nyata kasih sayang kepada sahabat!',
-      explanation: 'Masya Allah, jawabanmu mulia sekali! Menolong teman yang terjatuh adalah tanda hati yang berbudi pekerti luhur.'
+      question: 'Kakak punya 40 permen dan dibagikan 15 permen kepada teman-teman bimbelnya. Berapa sisa permen Kakak sekarang?',
+      options: ['15 permen', '20 permen', '25 permen', '35 permen'],
+      correctIndex: 2,
+      hint: 'Hitung mundur atau susun ke bawah: 40 - 15. Pinjam 1 puluhan agar 10 - 5 = 5, lalu 3 - 1 = 2!',
+      explanation: 'Bagus sekali! 40 - 15 = 25 permen tersisa.'
     }
   ],
   3: [
@@ -558,19 +288,11 @@ export const GRADE_QUIZZES: Record<GradeLevel, QuizQuestion[]> = {
     },
     {
       id: 302,
-      question: 'Ketika es batu diletakkan di bawah terik matahari, es tersebut akan berubah wujud dari padat menjadi cair. Peristiwa ini disebut...',
-      options: ['Membeku', 'Mencair', 'Menguap', 'Menyublim'],
-      correctIndex: 1,
-      hint: 'Pikirkan es krim yang meleleh saat terkena panas!',
-      explanation: 'Tepat sekali! Perubahan benda padat menjadi cair akibat panas disebut mencair.'
-    },
-    {
-      id: 303,
-      question: 'Dalam musyawarah kelas untuk memilih ketua regu kebersihan, jika pendapatmu tidak terpilih, sikap yang bijak adalah...',
-      options: ['Ngambek dan tidak mau piket', 'Menerima keputusan bersama dengan lapang dada dan ikhlas', 'Memusuhi teman yang terpilih', 'Membuat keributan'],
-      correctIndex: 1,
-      hint: 'Musyawarah mufakat mengajarkan kita untuk saling menghargai!',
-      explanation: 'Hebat! Menghormati keputusan musyawarah dengan ikhlas adalah cerminan nilai luhur Pancasila sila ke-4.'
+      question: 'Bu Guru mempunyai 36 pensil warna yang akan dibagikan sama rata kepada 6 siswa bimbel. Berapa pensil yang diterima setiap siswa?',
+      options: ['4 pensil', '5 pensil', '6 pensil', '7 pensil'],
+      correctIndex: 2,
+      hint: 'Cari tahu 6 dikali berapa yang hasilnya 36!',
+      explanation: 'Tepat sekali! 36 : 6 = 6 pensil untuk setiap siswa.'
     }
   ],
   4: [
@@ -584,34 +306,21 @@ export const GRADE_QUIZZES: Record<GradeLevel, QuizQuestion[]> = {
     },
     {
       id: 402,
-      question: 'Bagian tumbuhan manakah yang bertugas sebagai "dapur" untuk memasak makanan melalui proses fotosintesis?',
-      options: ['Akar', 'Batang', 'Daun', 'Biji'],
+      question: 'Berapakah Kelipatan Persekutuan Terkecil (KPK) dari bilangan 3 dan 5?',
+      options: ['8', '10', '15', '30'],
       correctIndex: 2,
-      hint: 'Bagian ini biasanya berwarna hijau segar karena mengandung klorofil!',
-      explanation: 'Bintang lima untukmu! Daun memiliki zat hijau daun (klorofil) yang menangkap sinar mentari untuk memasak makanan.'
-    },
-    {
-      id: 403,
-      question: 'Ketika adikmu tidak sengaja menumpahkan air minum di atas meja belajarmu, tindakan santun dan bijak yang kamu lakukan adalah...',
-      options: [
-        'Memarahi adik sampai menangis',
-        'Membantu adik mengelap meja dengan sabar sambil menasihatinya pelan-pelan',
-        'Meninggalkan meja begitu saja',
-        'Mengadu dengan berteriak kepada ibu'
-      ],
-      correctIndex: 1,
-      hint: 'Ingat sifat pemaaf dan adab menyayangi saudara yang lebih muda ya!',
-      explanation: 'Alhamdulillah, kamu anak yang berhati mulia! Menyikapi kekhilafan dengan sabar dan membantu merapikan adalah akhlak terpuji.'
+      hint: 'Urutkan kelipatan 3 (3, 6, 9, 12, 15...) dan kelipatan 5 (5, 10, 15...). Angka pertama yang kembar itulah KPK-nya!',
+      explanation: 'Bintang lima! Bilangan kelipatan 3 dan 5 yang pertama kali sama adalah 15.'
     }
   ],
   5: [
     {
       id: 501,
-      question: 'Di dalam paru-paru manusia, tempat terjadinya pertukaran gas oksigen (O2) dan karbon dioksida (CO2) adalah pada kantung tipis bernama...',
-      options: ['Trakea', 'Alveolus', 'Bronkus', 'Laring'],
-      correctIndex: 1,
-      hint: 'Bentuknya berupa gelembung-gelembung udara mungil yang jumlahnya jutaan!',
-      explanation: 'Sempurna! Alveolus adalah tempat pertukaran gas pernapasan yang dikelilingi pembuluh darah kapiler.'
+      question: 'Berapakah hasil dari penjumlahan pecahan 1/2 + 1/4?',
+      options: ['2/6', '1/4', '3/4', '2/4'],
+      correctIndex: 2,
+      hint: 'Ubah dulu 1/2 menjadi pecahan berpenyebut 4, yaitu 2/4. Setelah sama, tinggal jumlahkan 2/4 + 1/4!',
+      explanation: 'Sempurna! 1/2 = 2/4, sehingga 2/4 + 1/4 = 3/4.'
     },
     {
       id: 502,
@@ -620,50 +329,24 @@ export const GRADE_QUIZZES: Record<GradeLevel, QuizQuestion[]> = {
       correctIndex: 1,
       hint: 'Kalikan 4 cm x 100.000 = 400.000 cm. Ingat 1 km = 100.000 cm!',
       explanation: 'Cerdas! 4 x 100.000 cm = 400.000 cm = 4 km. Kamu mahir membaca peta atlas!'
-    },
-    {
-      id: 503,
-      question: 'Membayar zakat fitrah sebelum salat Idul Fitri bagi umat Islam yang mampu bertujuan untuk...',
-      options: [
-        'Pamer kekayaan kepada tetangga',
-        'Membersihkan jiwa dan menyucikan harta serta berbagi kebahagiaan dengan fakir miskin',
-        'Mendapatkan pujian dari kepala desa',
-        'Mengurangi uang jajan pribadi'
-      ],
-      correctIndex: 1,
-      hint: 'Zakat menumbuhkan kepedulian sosial yang adil dan merata.',
-      explanation: 'Tepat dan mulia! Zakat fitrah menyucikan diri kita dan memastikan saudara-saudara kita yang membutuhkan dapat tersenyum bahagia di hari raya.'
     }
   ],
   6: [
     {
       id: 601,
-      question: 'Sebuah bak mandi berbentuk balok memiliki panjang 100 cm, lebar 80 cm, dan tinggi 50 cm. Berapakah volume air maksimal yang dapat ditampung (1 liter = 1.000 cm3)?',
+      question: 'Sebuah bak mandi berbentuk balok memiliki panjang 100 cm, lebar 80 cm, dan tinggi 50 cm. Berapakah volume air maksimal yang dapat ditampung (1 liter = 1.000 cm³)?',
       options: ['200 liter', '300 liter', '400 liter', '500 liter'],
       correctIndex: 2,
-      hint: 'Hitung volume: 100 x 80 x 50 = 400.000 cm3. Lalu bagi dengan 1.000!',
-      explanation: 'Luar biasa! 100 x 80 x 50 = 400.000 cm3 = 400 liter. Kemampuan matematikamu setingkat insinyur cilik!'
+      hint: 'Hitung volume: 100 x 80 x 50 = 400.000 cm³. Lalu bagi dengan 1.000!',
+      explanation: 'Luar biasa! 100 x 80 x 50 = 400.000 cm³ = 400 liter. Kemampuan matematikamu setingkat insinyur cilik!'
     },
     {
       id: 602,
-      question: 'Planet apakah di tata surya kita yang memiliki ukuran paling besar dan terkenal dengan Bintik Merah Raksasanya?',
-      options: ['Mars', 'Saturnus', 'Yupiter', 'Neptunus'],
+      question: 'Nilai kuis Matematika Salsa berturut-turut adalah 80, 90, 85, dan 105 (dengan bonus poin). Berapakah nilai rata-rata (mean) keempat kuis tersebut?',
+      options: ['85', '88', '90', '92'],
       correctIndex: 2,
-      hint: 'Planet gas raksasa urutan ke-5 dari matahari!',
-      explanation: 'Bintang lima! Yupiter adalah planet terbesar di tata surya dengan massa lebih dari gabungan seluruh planet lainnya.'
-    },
-    {
-      id: 603,
-      question: 'Sebagai siswa kelas 6 yang sebentar lagi menjadi alumni, sikap teladan apa yang paling baik ditunjukkan kepada adik-adik kelas 1 sampai 5?',
-      options: [
-        'Merasa paling hebat dan sombong',
-        'Memberi contoh santun, bertutur kata baik, dan rajin beribadah',
-        'Memerintah adik kelas semaunya',
-        'Tidak mempedulikan ketertiban madrasah'
-      ],
-      correctIndex: 1,
-      hint: 'Keteladanan adalah cara memimpin yang paling mulia!',
-      explanation: 'Masya Allah! Menjadi teladan yang santun, disiplin, dan pengayom adalah tanda kedewasaan karakter siswa tingkat akhir.'
+      hint: 'Jumlahkan keempat nilai: 80 + 90 + 85 + 105 = 360, lalu bagi dengan banyaknya data yaitu 4!',
+      explanation: 'Hebat! 360 : 4 = 90. Kamu sudah mahir menghitung rata-rata data!'
     }
   ]
 };
@@ -689,7 +372,6 @@ export function getModulPembelajaran(topic: CurriculumTopic): ModulPembelajaran 
     return topic.modulPembelajaran;
   }
 
-  // Specialized rich modules for prominent topics
   if (topic.id === 'mat-pecahan-4') {
     return {
       capaianPembelajaran: 'Peserta didik mampu memahami dan menyajikan pecahan senilai menggunakan benda konkret serta gambar visual, serta menerapkan pecahan dalam kehidupan sehari-hari.',
@@ -733,80 +415,77 @@ export function getModulPembelajaran(topic: CurriculumTopic): ModulPembelajaran 
     };
   }
 
-  if (topic.id === 'ipas-tumbuhan-4') {
+  if (topic.id === 'mat-kpk-fpb-4') {
     return {
-      capaianPembelajaran: 'Peserta didik menganalisis hubungan antara bentuk dan fungsi bagian tubuh pada tumbuhan serta memahami proses fotosintesis sebagai penghasil oksigen dan makanan.',
+      capaianPembelajaran: 'Peserta didik mampu menentukan kelipatan, faktor bilangan, KPK, dan FPB untuk menyelesaikan soal cerita kontekstual dengan tepat dan teliti.',
       tujuanPembelajaran: [
-        'Mengidentifikasi bagian-bagian tubuh tumbuhan (akar, batang, daun, bunga, buah/biji) beserta fungsinya.',
-        'Mendeskripsikan proses fotosintesis dengan analogi koki dapur tumbuhan.',
-        'Menunjukkan kepedulian menyiram tanaman dan menjaga kelestarian lingkungan sekolah/rumah.'
+        'Membedakan kelipatan dan faktor suatu bilangan cacah.',
+        'Menentukan KPK dan FPB dua bilangan menggunakan pohon faktor atau tabel pembagian.',
+        'Menyelesaikan masalah sehari-hari yang berkaitan dengan jadwal berulang (KPK) dan pembagian paket sama rata (FPB).'
       ],
       materiPokok: [
         {
-          subJudul: '1. Mengenal 5 Organ Utama Tumbuhan',
-          uraian: 'Tumbuhan memiliki organ yang bekerja kompak:\n• Akar: Mencengkeram tanah dan menyerap air serta mineral.\n• Batang: Penopang tubuh dan jalan raya penyalur air dari akar ke daun.\n• Daun: Dapur utama tempat memasak makanan melalui fotosintesis.\n• Bunga: Organ perkembangbiakan yang menghasilkan buah dan biji.\n• Buah & Biji: Pelindung biji dan cadangan makanan lezat.',
-          contohKasus: 'Pohon mangga di halaman madrasah memiliki akar tunggang yang kuat sehingga tidak roboh saat tertiup angin kencang.'
+          subJudul: '1. Kapan Menggunakan KPK vs FPB di Soal Cerita?',
+          uraian: 'Banyak siswa tertukar antara KPK dan FPB saat membaca soal cerita. Trik mudah dari Kak Tentor:\n• Gunakan KPK jika soal bercerita tentang WAKTU BERSAMAAN lagi (kata kunci: setiap ... hari, lampu berkedip bersamaan, jadwal berulang).\n• Gunakan FPB jika soal bercerita tentang MEMBAGI BARANG SAMA RATA ke sejumlah wadah atau anak (kata kunci: paling banyak, sama banyak, paket bingkisan).',
+          contohKasus: 'Lampu A menyala tiap 4 detik dan Lampu B tiap 6 detik -> Soal waktu bersamaan -> Cari KPK(4,6) = 12 detik.'
         },
         {
-          subJudul: '2. Dapur Daun & Resep Rahasia Fotosintesis',
-          uraian: 'Tumbuhan adalah makhluk ajaib yang bisa membuat makanannya sendiri (autotrof). Resep memasaknya:\nAir (diserap akar) + Gas Karbon Dioksida (diserap stomata daun) + Cahaya Mentari (ditangkap klorofil hijau daun) = Glukosa (makanan tumbuhan) + Gas OKSIGEN (O2) yang bersih untuk kita hirup!',
-          contohKasus: 'Duduk di bawah pohon rindang pada siang hari terasa sangat sejuk karena pohon sedang melepaskan oksigen segar hasil fotosintesis.'
+          subJudul: '2. Cara Tabel Sengkedan Super Cepat',
+          uraian: 'Buat dua kolom untuk bilangan yang dicari (misalnya 12 dan 18). Bagi dengan bilangan prima (2, 3, 5, ...). Jika bilangan prima membagi HABIS kedua angka sekaligus, lingkari angka pembaginya! Di akhir:\n• FPB = Kalikan angka pembagi yang dilingkari.\n• KPK = Kalikan SEMUA angka pembagi di sisi kiri.'
         }
       ],
       aktivitasLKPD: {
-        judulAktivitas: 'Detektif Daun Pekarangan Madrasah/Rumah',
-        alatBahan: 'Buku catatan, kaca pembesar (opsional), 2 helai daun yang berbeda bentuk.',
+        judulAktivitas: 'Tantangan Paket Bingkisan & Lampu Lalu Lintas',
+        alatBahan: 'Buku berpetak matematika, pensil warna merah & biru, dan 24 kancing atau biji jagung.',
         langkahKerja: [
-          'Petik sehelai daun yang jatuh di tanah (jangan merusak tanaman hidup ya!).',
-          'Raba permukaan daun bagian atas dan bawah. Amati tulang daunnya (menyirip, menjari, atau sejajar).',
-          'Celupkan daun ke dalam gelas berisi air hangat di bawah sinar matahari selama 10 menit. Amati gelembung kecil oksigen yang muncul di permukaan daun!'
+          'Kelompokkan 12 kancing merah dan 18 kancing biru menjadi beberapa tumpukan dengan isi merah dan biru yang sama banyak di setiap tumpukan.',
+          'Catat jumlah tumpukan terbanyak yang berhasil kamu buat (itulah nilai FPB!).',
+          'Tulis kembali langkah pohon faktor dari 12 dan 18 di buku catatanmu.'
         ],
-        pertanyaanRefleksi: 'Apa yang terjadi jika di bumi tidak ada tumbuhan hijau? Tindakan apa yang bisa kamu lakukan hari ini untuk merawat tanaman di sekitarmu?'
+        pertanyaanRefleksi: 'Bagaimana cara membedakan soal cerita KPK dan FPB dalam waktu kurang dari 10 detik?'
       },
       rangkumanInti: [
-        'Akar, batang, dan daun memiliki tugas spesifik saling mendukung kehidupan tumbuhan.',
-        'Fotosintesis memerlukan air, karbon dioksida, klorofil, dan cahaya matahari.',
-        'Hasil fotosintesis adalah makanan bagi tumbuhan serta oksigen bersih bagi manusia dan hewan.'
+        'KPK digunakan untuk masalah jadwal atau peristiwa yang terjadi bersamaan lagi.',
+        'FPB digunakan untuk masalah pembagian beberapa benda ke dalam kelompok sama rata terbanyak.',
+        'Metode tabel pembagian prima mempermudah mencari KPK dan FPB sekaligus dalam satu kali hitung.'
       ],
-      refleksiKarakter: 'Merawat tanaman adalah wujud rasa syukur kepada Sang Pencipta yang telah menganugerahkan alam yang asri dan udara sejuk.'
+      refleksiKarakter: 'Ketelitian menghitung langkah demi langkah melatih kesabaran dan sikap cermat dalam mengambil keputusan.'
     };
   }
 
-  // Dynamic pedagogical generator tailored for each subject & topic
   return {
-    capaianPembelajaran: `Peserta didik mampu memahami capaian pembelajaran esensial materi "${topic.title}" pada jenjang ${topic.phase} serta menerapkan pemahaman konsep secara kontekstual dan bermakna.`,
+    capaianPembelajaran: `Peserta didik mampu memahami capaian pembelajaran Matematika materi "${topic.title}" pada jenjang ${topic.phase} serta menerapkannya dalam pemecahan masalah konkret.`,
     tujuanPembelajaran: [
-      `Memahami konsep dasar materi "${topic.title}" melalui pengamatan langsung dan analogi konkret kehidupan sehari-hari.`,
-      `Menganalisis contoh nyata (${topic.realWorldExample}) serta menyelesaikan langkah eksplorasi bertahap.`,
-      `Menginternalisasi nilai budi pekerti luhur dan karakter mulia: "${topic.characterValue}".`
+      `Memahami konsep inti Matematika "${topic.title}" melalui visualisasi benda konkret.`,
+      `Menyelesaikan soal latihan bertahap dan studi kasus nyata: ${topic.realWorldExample}`,
+      `Membiasakan ketelitian berhitung serta karakter mulia: "${topic.characterValue}".`
     ],
     materiPokok: [
       {
-        subJudul: `1. Konsep Dasar & Pemahaman Kontekstual`,
-        uraian: `${topic.summary}\n\nAgar kamu mudah membayangkannya: "${topic.visualAnalogy}". Materi ini sangat dekat dengan kehidupan kita sehari-hari dan dirancang agar kamu dapat memahaminya dengan riang gembira.`,
+        subJudul: '1. Konsep Inti & Analogi Visual Matematika',
+        uraian: `${topic.summary}\n\nAgar lebih mudah dibayangkan: "${topic.visualAnalogy}". Konsep ini sering dijumpai dalam soal cerita ulangan maupun kehidupan sehari-hari.`,
         contohKasus: topic.realWorldExample
       },
       {
-        subJudul: `2. Tahapan Penyelidikan & Kaidah Penting`,
-        uraian: `Ada tahapan penting yang perlu kamu perhatikan:\n${topic.learningSteps.map((s, idx) => `• Langkah ${idx + 1}: ${s}`).join('\n')}\n\nFakta seru yang perlu kamu ketahui: ${topic.funFact}`
+        subJudul: '2. Langkah Pengerjaan & Trik Kak Tentor',
+        uraian: `Ikuti urutan langkah strategis berikut agar tidak keliru:\n${topic.learningSteps.map((s, idx) => `• Langkah ${idx + 1}: ${s}`).join('\n')}\n\nFakta menarik Matematika: ${topic.funFact}`
       }
     ],
     aktivitasLKPD: {
-      judulAktivitas: `Lembar Kerja Peserta Didik (LKPD): Penyelidikan ${topic.title}`,
-      alatBahan: 'Buku catatan tematik, alat tulis pensil dan penghapus, serta benda konkret di sekitar kelas atau rumah.',
+      judulAktivitas: `LKPD Matematika: Eksplorasi ${topic.title}`,
+      alatBahan: 'Buku berpetak Matematika, pensil, penggaris, dan benda hitung di sekitar rumah/kelas.',
       langkahKerja: [
-        `Tuliskan judul modul "${topic.title}" di buku catatanmu.`,
-        `Amati lingkungan sekitarmu dan diskusikan contoh: "${topic.realWorldExample}".`,
-        `Tuliskan 1 kesimpulan berharga yang kamu peroleh dari materi ini.`
+        `Tuliskan judul materi "${topic.title}" dan gambarlah ilustrasi sederhana di bukumu.`,
+        `Praktikkan langkah penyelesaian pada contoh nyata: "${topic.realWorldExample}".`,
+        'Periksa kembali hasil hitunganmu dari awal hingga akhir untuk melatih ketelitian.'
       ],
-      pertanyaanRefleksi: `Bagaimana materi ini membantumu menjadi pelajar yang semakin rajin, cerdas, dan memiliki budi pekerti luhur (${topic.characterValue})?`
+      pertanyaanRefleksi: `Bagian langkah berhitung mana yang terasa paling seru bagimu hari ini? Bagaimana kamu melatih ${topic.characterValue}?`
     },
     rangkumanInti: [
-      `Materi "${topic.title}" merupakan kompetensi penting dalam mata pelajaran ${topic.subject}.`,
+      `Materi "${topic.title}" adalah fondasi penting dalam Bimbel Matematika Ceria.`,
       `Intisari konsep: ${topic.summary}`,
-      `Nilai karakter yang dipelajari: ${topic.characterValue}`
+      `Karakter unggul: ${topic.characterValue}`
     ],
     refleksiKarakter: topic.characterValue
   };
 }
-

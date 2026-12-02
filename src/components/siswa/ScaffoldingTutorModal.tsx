@@ -23,7 +23,7 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
   grade,
 }) => {
   const [question, setQuestion] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('Matematika Ceria');
+  const [selectedTopicFocus, setSelectedTopicFocus] = useState('Pecahan & Desimal');
   const [hintStage, setHintStage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       sender: 'tutor',
-      text: `Assalamu'alaikum ${studentName}! ⭐ Aku Kiki, Sahabat Pintar belajarmu! Kalau ada soal latihan atau PR yang membuatmu bingung, ceritakan padaku ya. Ingat, aku tidak akan memberi contekan jawaban langsung, tapi aku akan menemanimu mencari petunjuk langkah demi langkah sampai kamu bisa sendiri! Kamu pasti bisa! 🚀`,
+      text: `Assalamu'alaikum ${studentName}! ⭐ Aku Kiki, Sahabat Pintar Matematikamu! Kalau ada soal hitungan atau PR Matematika yang membingungkan, ceritakan padaku ya. Aku tidak langsung memberi contekan jawaban, tapi menuntunmu langkah demi langkah sampai kamu paham! 🚀`,
       hintStage: 0,
     },
   ]);
@@ -40,9 +40,9 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
 
   const quickPrompts = [
     'Bagaimana cara menjumlahkan pecahan 1/2 + 1/4?',
-    'Kenapa tumbuhan butuh cahaya matahari untuk hidup?',
-    'Bagaimana menemukan ide pokok dalam cerita dongeng?',
-    'Apa contoh gotong royong yang bisa kulakukan di sekolah?'
+    'Apa bedanya soal cerita KPK dan FPB?',
+    'Bagaimana trik mudah perkalian bilangan puluhan?',
+    'Bagaimana cara menghitung volume balok dalam liter?'
   ];
 
   const handleAsk = async (textToAsk?: string, customHintStage?: number) => {
@@ -66,7 +66,7 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question: query,
-          subject: selectedSubject,
+          subject: `Matematika Ceria (${selectedTopicFocus})`,
           gradeLevel: grade,
           studentName,
           hintCount: stage,
@@ -184,20 +184,20 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
           </span>
         </div>
 
-        {/* Subject Filter Bar */}
+        {/* Matematika Topic Filter Bar */}
         <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center gap-2 overflow-x-auto text-xs">
-          <span className="text-slate-500 font-bold shrink-0">Mata Pelajaran:</span>
-          {['Matematika Ceria', 'IPAS Petualang Alam', 'Bahasa Indonesia', 'PAI & Budi Pekerti', 'Pendidikan Pancasila'].map((subj) => (
+          <span className="text-slate-500 font-bold shrink-0">Fokus Matematika:</span>
+          {['Bilangan & Hitung', 'Pecahan & Desimal', 'KPK & FPB', 'Geometri & Volume', 'Soal Cerita HOTS'].map((topic) => (
             <button
-              key={subj}
-              onClick={() => setSelectedSubject(subj)}
+              key={topic}
+              onClick={() => setSelectedTopicFocus(topic)}
               className={`px-3 py-1 rounded-xl font-bold whitespace-nowrap transition-colors ${
-                selectedSubject === subj
+                selectedTopicFocus === topic
                   ? 'bg-amber-400 text-amber-950 shadow-2xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
-              {subj}
+              {topic}
             </button>
           ))}
         </div>
@@ -340,7 +340,7 @@ export const ScaffoldingTutorModal: React.FC<ScaffoldingTutorModalProps> = ({
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder={`Tanyakan soal atau konsep yang ingin kamu pahami (${selectedSubject})...`}
+              placeholder={`Tanyakan soal Matematika atau langkah berhitung (${selectedTopicFocus})...`}
               disabled={loading}
               className="flex-1 px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm focus:outline-hidden focus:border-amber-400 focus:bg-white transition-all text-slate-800 placeholder-slate-400"
             />

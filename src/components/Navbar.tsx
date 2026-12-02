@@ -87,11 +87,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Kelas Pintar
                 </span>
                 <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  MI & SD Cerdas
+                  Bimbel Matematika
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium hidden sm:block">
-                LMS Ramah Anak & Kurikulum Merdeka
+                Bimbel Spesialis Matematika MI & SD · Try Out & LKPD
               </p>
             </div>
           </div>
@@ -119,10 +119,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-teal-600 text-white shadow-sm scale-102'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
               }`}
-              title={isGuruAuthenticated ? 'Ruang Guru (Terbuka)' : 'Ruang Guru (Terkunci - Perlu Login)'}
+              title={isGuruAuthenticated ? 'Ruang Tentor & Guru (Terbuka)' : 'Ruang Tentor & Guru (Terkunci - Perlu Login)'}
             >
               <GraduationCap className="w-4 h-4" />
-              <span>Guru</span>
+              <span>Tentor / Guru</span>
               {!isGuruAuthenticated ? (
                 <Lock className="w-3 h-3 text-slate-400 opacity-80 shrink-0" />
               ) : (

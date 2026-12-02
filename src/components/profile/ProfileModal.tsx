@@ -97,18 +97,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-display font-extrabold text-xl sm:text-2xl">
-                  {currentRole === 'siswa' ? 'Profil Siswa Cerdas' : currentRole === 'guru' ? 'Profil Pendidik / Guru' : 'Profil Mitra Orang Tua'}
+                  {currentRole === 'siswa' ? 'Kartu Anggota Bimbel Siswa' : currentRole === 'guru' ? 'Profil Tentor & Guru Bimbel' : 'Profil Mitra Orang Tua'}
                 </h3>
                 <span className={`text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full border ${
                   currentRole === 'siswa'
                     ? 'bg-white/40 text-amber-950 border-amber-600/30'
                     : 'bg-white/20 text-white border-white/30'
                 }`}>
-                  {currentRole === 'siswa' ? 'Siswa Aktif' : currentRole === 'guru' ? 'Pendidik' : 'Wali Murid'}
+                  {currentRole === 'siswa' ? 'Siswa Bimbel' : currentRole === 'guru' ? 'Tentor / Guru' : 'Wali Murid'}
                 </span>
               </div>
               <p className="text-xs opacity-90 font-medium">
-                Sistem Manajemen Pembelajaran Kelas Pintar MI/SD
+                Bimbel Spesialis Matematika MI & SD · Kurikulum Merdeka
               </p>
             </div>
           </div>
@@ -156,13 +156,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
                     <div>
                       <div className="inline-block bg-white/40 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1">
-                        KARTU TANDA PELAJAR MI / SD
+                        KARTU ANGGOTA BIMBEL MATEMATIKA MI / SD
                       </div>
                       <h4 className="font-display font-extrabold text-xl sm:text-2xl leading-tight">
                         {student.name}
                       </h4>
                       <p className="text-xs font-bold opacity-80 mt-0.5">
-                        Panggilan: "{student.nickname}" | Pelajar Aktif MI & SD
+                        {student.bimbelProgram || 'Reguler MI & SD'} · {student.bimbelGroup || 'Grup Bintang 4A'}
                       </p>
                       <p className="text-xs font-semibold text-amber-900 mt-1 flex items-center justify-center sm:justify-start gap-1">
                         <School className="w-3.5 h-3.5 text-amber-800" />
@@ -174,7 +174,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   {/* QR Hologram Badge */}
                   <div className="flex flex-col items-center justify-center bg-white/40 backdrop-blur-xs p-3 rounded-2xl border border-white/60">
                     <QrCode className="w-10 h-10 text-amber-950" />
-                    <span className="text-[9px] font-mono font-bold mt-1">NISN-2026</span>
+                    <span className="text-[9px] font-mono font-bold mt-1">BIMBEL-2026</span>
                   </div>
                 </div>
 
@@ -232,14 +232,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-400 font-semibold block">Mata Pelajaran Favorit:</span>
-                      <span className="text-slate-800 font-bold text-sm mt-0.5 block">{student.favoriteSubject || 'IPAS Petualang Alam'}</span>
+                      <span className="text-slate-400 font-semibold block">Program Bimbel:</span>
+                      <span className="text-amber-800 font-bold text-sm mt-0.5 block">{student.bimbelProgram || 'Reguler MI & SD'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-semibold block">Hobi Belajar:</span>
-                      <span className="text-slate-800 font-bold text-sm mt-0.5 block">{student.hobby || 'Membaca Dongeng Nusantara'}</span>
+                      <span className="text-slate-400 font-semibold block">Target Skor Try Out:</span>
+                      <span className="text-emerald-700 font-bold text-sm mt-0.5 block">Minimal {student.targetScore || 85} ({student.tryOutHistory?.length || 0} Try Out Selesai)</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-semibold block">Mapel Favorit & Hobi:</span>
+                      <span className="text-slate-800 font-bold text-sm mt-0.5 block">{student.favoriteSubject || 'IPAS'} · {student.hobby || 'Membaca'}</span>
                     </div>
                   </div>
                 </div>

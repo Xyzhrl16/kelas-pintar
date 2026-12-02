@@ -21,7 +21,7 @@ export const MascotBanner: React.FC<MascotBannerProps> = ({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [currentMascotMood, setCurrentMascotMood] = useState<'happy' | 'cheer' | 'wink'>('happy');
 
-  const greetingMessage = `Halo ${studentName}! Selamat datang kembali di Kelas Pintar. Hebat sekali, kamu sudah belajar rajin selama ${streakDays} hari berturut-turut! Yuk, kita eksplorasi pengetahuan baru hari ini dengan senyuman!`;
+  const greetingMessage = `Halo ${studentName}! Selamat datang kembali di Bimbel Matematika Kelas Pintar. Hebat sekali, kamu sudah berlatih selama ${streakDays} hari berturut-turut! Yuk, ikuti jadwal les Matematika, kerjakan Try Out Numerasi, dan pecahkan soal cerita hari ini!`;
 
   const handleSpeak = () => {
     sounds.playStarChime();
@@ -92,7 +92,7 @@ export const MascotBanner: React.FC<MascotBannerProps> = ({
               Assalamu'alaikum & Semangat Pagi, {studentName}! 🎒
             </h2>
             <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-              Hari ini di Kelas Pintar MI & SD, kita siap berpetualang mengungkap rahasia alam, matematika ceria, dan dongeng nusantara!
+              Hari ini di Bimbel Matematika MI & SD, ayo cek jadwal les, kerjakan Try Out Numerasi HOTS, dan berlatih soal cerita dengan ceria!
             </p>
           </div>
         </div>

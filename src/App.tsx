@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Role, GradeLevel, StudentProfile, ParentMessage, AuthUser } from './types';
+import {
+  Role,
+  GradeLevel,
+  StudentProfile,
+  ParentMessage,
+  AuthUser,
+  BimbelSession,
+  TryOutResult,
+  KlinikPRRequest,
+  TutorReportNote,
+  BimbelProgram
+} from './types';
 import { Navbar } from './components/Navbar';
 import { SiswaDashboard } from './components/siswa/SiswaDashboard';
 import { GuruDashboard } from './components/guru/GuruDashboard';
@@ -8,6 +19,12 @@ import { AuthModal } from './components/auth/AuthModal';
 import { LockedRoleView } from './components/auth/LockedRoleView';
 import { ProfileModal } from './components/profile/ProfileModal';
 import { INITIAL_STUDENT } from './data/mockCurriculum';
+import {
+  INITIAL_BIMBEL_SESSIONS,
+  INITIAL_KLINIK_REQUESTS,
+  INITIAL_TUTOR_NOTES,
+  INITIAL_TRYOUT_RESULTS
+} from './data/bimbelData';
 import { sounds } from './utils/soundEffects';
 import { Sparkles, HeartHandshake, ShieldCheck, BookOpen } from 'lucide-react';
 
@@ -16,11 +33,10 @@ export default function App() {
   const [currentGrade, setCurrentGrade] = useState<GradeLevel>(4);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // Authentication State for Guru & Orang Tua (always locked by default to ensure password is required before entering)
+  // Authentication State for Guru/Tentor & Orang Tua
   const [authenticatedGuru, setAuthenticatedGuru] = useState<AuthUser | null>(null);
   const [authenticatedOrangTua, setAuthenticatedOrangTua] = useState<AuthUser | null>(null);
 
-  // Clean up any old persistent auth flags so password is required every time
   useEffect(() => {
     try {
       localStorage.removeItem('kelas_pintar_auth_guru');
@@ -33,24 +49,81 @@ export default function App() {
   const [authTargetRole, setAuthTargetRole] = useState<'guru' | 'orang_tua'>('guru');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
-  // Student Profile State
+  // Student Profile State (with backward-compatible Matematika Bimbel defaults)
   const [student, setStudent] = useState<StudentProfile>(() => {
     try {
       const saved = localStorage.getItem('kelas_pintar_student');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const filteredHistory = Array.isArray(parsed.tryOutHistory)
+          ? parsed.tryOutHistory.filter((r: TryOutResult) => r.subject?.toLowerCase().includes('matematika'))
+          : INITIAL_TRYOUT_RESULTS;
+        return {
+          ...INITIAL_STUDENT,
+          ...parsed,
+          favoriteSubject: 'Matematika Ceria',
+          bimbelProgram: parsed.bimbelProgram || INITIAL_STUDENT.bimbelProgram,
+          bimbelGroup: INITIAL_STUDENT.bimbelGroup,
+          targetScore: parsed.targetScore || INITIAL_STUDENT.targetScore,
+          tryOutHistory: filteredHistory.length > 0 ? filteredHistory : INITIAL_TRYOUT_RESULTS,
+        };
+      }
     } catch {
       // Ignore
     }
     return INITIAL_STUDENT;
   });
 
+  // Bimbel Weekly Sessions (normalized to focused subject Matematika)
+  const [bimbelSessions, setBimbelSessions] = useState<BimbelSession[]>(() => {
+    try {
+      const saved = localStorage.getItem('kelas_pintar_bimbel_sessions_mat_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return INITIAL_BIMBEL_SESSIONS;
+  });
+
+  // Klinik PR Requests
+  const [klinikRequests, setKlinikRequests] = useState<KlinikPRRequest[]>(() => {
+    try {
+      const saved = localStorage.getItem('kelas_pintar_klinik_pr_mat_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return INITIAL_KLINIK_REQUESTS;
+  });
+
+  // Tutor Report Notes to Parents
+  const [tutorNotes, setTutorNotes] = useState<TutorReportNote[]>(() => {
+    try {
+      const saved = localStorage.getItem('kelas_pintar_tutor_notes_mat_v1');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return INITIAL_TUTOR_NOTES;
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem('kelas_pintar_student', JSON.stringify(student));
-    } catch {
-      // Ignore
-    }
+    } catch {}
   }, [student]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kelas_pintar_bimbel_sessions_mat_v1', JSON.stringify(bimbelSessions));
+    } catch {}
+  }, [bimbelSessions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kelas_pintar_klinik_pr_mat_v1', JSON.stringify(klinikRequests));
+    } catch {}
+  }, [klinikRequests]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kelas_pintar_tutor_notes_mat_v1', JSON.stringify(tutorNotes));
+    } catch {}
+  }, [tutorNotes]);
 
   const handleToggleSound = () => {
     sounds.enabled = !soundEnabled;
@@ -72,6 +145,71 @@ export default function App() {
         completedTopicIds: [...prev.completedTopicIds, topicId],
       };
     });
+  };
+
+  const handleCompleteTryOut = (result: TryOutResult, earnedStars: number) => {
+    setStudent((prev) => ({
+      ...prev,
+      stars: prev.stars + earnedStars,
+      tryOutHistory: [result, ...(prev.tryOutHistory || [])],
+    }));
+  };
+
+  const handleUpdateBimbelPlan = (program: BimbelProgram, targetScore: number) => {
+    setStudent((prev) => ({
+      ...prev,
+      bimbelProgram: program,
+      targetScore,
+    }));
+  };
+
+  const handleToggleSessionAttendance = (sessionId: string) => {
+    setBimbelSessions((prev) =>
+      prev.map((s) => (s.id === sessionId ? { ...s, attended: !s.attended } : s))
+    );
+  };
+
+  const handleAddBimbelSession = (newSession: BimbelSession) => {
+    setBimbelSessions((prev) => [newSession, ...prev]);
+  };
+
+  const handleUpdateSessionStatus = (
+    sessionId: string,
+    status: BimbelSession['status'],
+    tutorNote?: string
+  ) => {
+    setBimbelSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              status,
+              attended: status === 'Selesai' ? true : s.attended,
+              tutorNote: tutorNote !== undefined ? tutorNote : s.tutorNote,
+            }
+          : s
+      )
+    );
+  };
+
+  const handleAddKlinikRequest = (req: KlinikPRRequest) => {
+    setKlinikRequests((prev) => [req, ...prev]);
+  };
+
+  const handleRespondKlinikRequest = (
+    requestId: string,
+    status: KlinikPRRequest['status'],
+    tutorResponse: string
+  ) => {
+    setKlinikRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId ? { ...r, status, tutorResponse } : r
+      )
+    );
+  };
+
+  const handleAddTutorNote = (note: TutorReportNote) => {
+    setTutorNotes((prev) => [note, ...prev]);
   };
 
   const handleSendParentMessage = (newMsg: ParentMessage) => {
@@ -104,7 +242,6 @@ export default function App() {
 
   const handleSelectRole = (role: Role) => {
     if (role === 'siswa') {
-      // When returning to Siswa, lock adult portals so next entry requires password again
       setAuthenticatedGuru(null);
       setAuthenticatedOrangTua(null);
       setCurrentRole('siswa');
@@ -189,23 +326,36 @@ export default function App() {
       {/* Main App Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         
-        {/* Siswa Dashboard: Always Accessible */}
+        {/* Siswa Bimbel Dashboard */}
         {currentRole === 'siswa' && (
           <SiswaDashboard
             student={student}
             onUpdateStars={handleUpdateStars}
             onCompleteTopic={handleCompleteTopic}
             onOpenProfile={() => setIsProfileModalOpen(true)}
+            bimbelSessions={bimbelSessions}
+            onToggleAttendance={handleToggleSessionAttendance}
+            onCompleteTryOut={handleCompleteTryOut}
+            klinikRequests={klinikRequests}
+            onAddKlinikRequest={handleAddKlinikRequest}
           />
         )}
 
-        {/* Guru Section: Protected */}
+        {/* Tentor / Guru Section: Protected */}
         {currentRole === 'guru' && (
           authenticatedGuru ? (
             <GuruDashboard
               currentGrade={currentGrade}
               onSelectGrade={handleSelectGrade}
               onLockPortal={handleLogout}
+              student={student}
+              bimbelSessions={bimbelSessions}
+              onAddSession={handleAddBimbelSession}
+              onUpdateSessionStatus={handleUpdateSessionStatus}
+              klinikRequests={klinikRequests}
+              onRespondKlinik={handleRespondKlinikRequest}
+              tutorNotes={tutorNotes}
+              onAddTutorNote={handleAddTutorNote}
             />
           ) : (
             <LockedRoleView
@@ -225,6 +375,9 @@ export default function App() {
               onUpdateMessage={handleUpdateParentMessage}
               onDeleteMessage={handleDeleteParentMessage}
               onLockPortal={handleLogout}
+              bimbelSessions={bimbelSessions}
+              tutorNotes={tutorNotes}
+              onUpdateBimbelPlan={handleUpdateBimbelPlan}
             />
           ) : (
             <LockedRoleView
@@ -266,7 +419,7 @@ export default function App() {
             </span>
             <span className="text-xs text-slate-400">|</span>
             <span className="text-xs font-semibold text-slate-600">
-              LMS MI & SD Cerdas, Interaktif, dan Ramah Anak
+              Bimbel Spesialis Matematika MI & SD, Try Out Numerasi, dan LMS Ramah Anak
             </span>
           </div>
 
@@ -277,11 +430,11 @@ export default function App() {
             </span>
             <span className="flex items-center gap-1.5">
               <BookOpen className="w-4 h-4 text-amber-600" />
-              Kurikulum Merdeka & K13
+              Try Out & Modul Matematika Kurikulum Merdeka
             </span>
             <span className="flex items-center gap-1.5">
               <HeartHandshake className="w-4 h-4 text-rose-500" />
-              Nilai Karakter & Budi Pekerti Mulia
+              Nilai Karakter & Klinik PR Tentor
             </span>
             <span className="flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-orange-500" />

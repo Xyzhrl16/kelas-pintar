@@ -2,6 +2,12 @@ export type Role = 'siswa' | 'guru' | 'orang_tua';
 
 export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
+export type BimbelProgram =
+  | 'Reguler MI & SD'
+  | 'Intensif PTS & PAS'
+  | 'Klinik Berhitung & Literasi'
+  | 'Persiapan ANBK & Olimpiade';
+
 export interface ModulPembelajaran {
   capaianPembelajaran: string;
   tujuanPembelajaran: string[];
@@ -46,6 +52,65 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface TryOutPackage {
+  id: string;
+  title: string;
+  subject: string;
+  category: 'Try Out PTS/PAS' | 'Drilling Soal HOTS' | 'Persiapan ANBK';
+  durationMinutes: number;
+  difficulty: 'Dasar' | 'Menengah' | 'Tantangan HOTS';
+  description: string;
+  questions: QuizQuestion[];
+}
+
+export interface TryOutResult {
+  id: string;
+  packageId: string;
+  packageTitle: string;
+  subject: string;
+  score: number;
+  correctCount: number;
+  totalCount: number;
+  date: string;
+  durationSeconds: number;
+}
+
+export interface BimbelSession {
+  id: string;
+  day: string;
+  dateLabel: string;
+  time: string;
+  subject: string;
+  topic: string;
+  tutorName: string;
+  tutorAvatar: string;
+  roomType: 'Tatap Muka (Kelas Kecil)' | 'Live Interaktif Online';
+  status: 'Selesai' | 'Hari Ini' | 'Akan Datang';
+  attended: boolean;
+  tutorNote?: string;
+}
+
+export interface KlinikPRRequest {
+  id: string;
+  studentName: string;
+  subject: string;
+  topic: string;
+  preferredTime: string;
+  notes: string;
+  status: 'Menunggu Tentor' | 'Dijadwalkan' | 'Selesai';
+  tutorResponse?: string;
+  createdAt: string;
+}
+
+export interface TutorReportNote {
+  id: string;
+  tutorName: string;
+  subject: string;
+  date: string;
+  focusArea: string;
+  note: string;
+}
+
 export interface Badge {
   id: string;
   name: string;
@@ -79,6 +144,10 @@ export interface StudentProfile {
   hobby?: string;
   favoriteSubject?: string;
   bio?: string;
+  bimbelProgram?: BimbelProgram;
+  bimbelGroup?: string;
+  targetScore?: number;
+  tryOutHistory?: TryOutResult[];
 }
 
 export interface TeacherModulAjar {
@@ -101,4 +170,3 @@ export interface AuthUser {
   title?: string;
   institution?: string;
 }
-

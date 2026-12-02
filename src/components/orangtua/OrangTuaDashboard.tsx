@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StudentProfile, ParentMessage } from '../../types';
+import { StudentProfile, ParentMessage, BimbelSession, TutorReportNote, BimbelProgram } from '../../types';
+import { BIMBEL_PROGRAMS } from '../../data/bimbelData';
 import { sounds } from '../../utils/soundEffects';
 import { 
   Users, 
@@ -22,7 +23,12 @@ import {
   Edit3,
   Trash2,
   Save,
-  X
+  X,
+  Target,
+  Calendar,
+  TrendingUp,
+  ClipboardCheck,
+  GraduationCap
 } from 'lucide-react';
 
 interface OrangTuaDashboardProps {
@@ -31,6 +37,9 @@ interface OrangTuaDashboardProps {
   onUpdateMessage?: (msg: ParentMessage) => void;
   onDeleteMessage?: (messageId: string) => void;
   onLockPortal?: () => void;
+  bimbelSessions?: BimbelSession[];
+  tutorNotes?: TutorReportNote[];
+  onUpdateBimbelPlan?: (program: BimbelProgram, targetScore: number) => void;
 }
 
 export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
@@ -39,8 +48,18 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
   onUpdateMessage,
   onDeleteMessage,
   onLockPortal,
+  bimbelSessions = [],
+  tutorNotes = [],
+  onUpdateBimbelPlan,
 }) => {
   const [activeTab, setActiveTab] = useState<'laporan' | 'panduan' | 'konsultasi' | 'pesan' | 'sandi'>('laporan');
+
+  // Bimbel program & target score editor state
+  const [selectedProgram, setSelectedProgram] = useState<BimbelProgram>(
+    student.bimbelProgram || 'Reguler MI & SD'
+  );
+  const [targetScoreInput, setTargetScoreInput] = useState<number>(student.targetScore || 85);
+  const [planSavedMsg, setPlanSavedMsg] = useState(false);
 
   // Password setting state
   const [newPassword, setNewPassword] = useState('');
@@ -107,7 +126,7 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
         body: JSON.stringify({
           studentName: student.name,
           grade: student.grade,
-          subject: 'Matematika & IPAS',
+          subject: 'Matematika Ceria',
           topic: selectedTopic,
           challengeQuestion: parentQuestion,
         }),
@@ -207,6 +226,27 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
     }
   };
 
+  const tryOutHistory = student.tryOutHistory || [];
+  const avgTryOutScore =
+    tryOutHistory.length > 0
+      ? Math.round(tryOutHistory.reduce((sum, item) => sum + item.score, 0) / tryOutHistory.length)
+      : 0;
+  const attendedSessions = bimbelSessions.filter((s) => s.attended).length;
+  const nextSession = bimbelSessions.find((s) => s.status !== 'Selesai');
+  const currentTargetScore = student.targetScore || 85;
+
+  const handleSaveBimbelPlan = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clampedTarget = Math.min(100, Math.max(60, Number(targetScoreInput) || 85));
+    setTargetScoreInput(clampedTarget);
+    if (onUpdateBimbelPlan) {
+      onUpdateBimbelPlan(selectedProgram, clampedTarget);
+    }
+    sounds.playSuccessSound();
+    setPlanSavedMsg(true);
+    setTimeout(() => setPlanSavedMsg(false), 3000);
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       
@@ -220,19 +260,18 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
               👨‍👩‍👧
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-rose-100 border border-white/30">
-                  Mitra Komunikasi & Pendampingan
-                </span>
-                <span className="text-xs font-medium text-rose-100">
-                  MI & SD Sederajat
-                </span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-rose-100 mb-1">
+                <span className="uppercase tracking-wider">Mitra Bimbel Matematika</span>
+                <span>·</span>
+                <span>{student.bimbelProgram || 'Reguler MI & SD'}</span>
+                <span>·</span>
+                <span>{student.bimbelGroup || 'Grup Bintang Matematika'}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight">
-                Ruang Mitra Orang Tua Pintar
+                Ruang Mitra Orang Tua Bimbel
               </h2>
               <p className="text-sm text-rose-100/90 mt-1 max-w-2xl leading-relaxed">
-                Bersama mendampingi tumbuh kembang dan perjalanan belajar ananda <strong className="text-white underline decoration-white/40">{student.name}</strong> dengan suasana rumah yang hangat, penuh apresiasi, dan menyenangkan.
+                Pantau progres Try Out Matematika, presensi les, catatan Kakak Tentor, dan kirimkan pesan semangat untuk ananda <strong className="text-white underline decoration-white/40">{student.name}</strong>.
               </p>
             </div>
           </div>
@@ -283,7 +322,7 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
           }`}
         >
           <Award className="w-4 h-4 text-rose-600" />
-          <span>Laporan Belajar Ananda</span>
+          <span>Rapor Try Out & Bimbel</span>
         </button>
 
         <button
@@ -335,80 +374,335 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
         </button>
       </div>
 
-      {/* TAB 1: LAPORAN BELAJAR ANANDA */}
+      {/* TAB 1: RAPOR TRY OUT & LAPORAN BIMBEL ANANDA */}
       {activeTab === 'laporan' && (
         <div className="space-y-6">
+          {/* Top 3 Metrics Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             
-            {/* Card 1: Topik Aktif */}
-            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                Fokus Belajar Minggu Ini
-              </span>
-              <h4 className="font-display font-bold text-lg text-slate-800 mb-2">
-                Pecahan Martabak & Rahasia Tumbuhan
-              </h4>
-              <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
-                Ananda sedang mempelajari konsep pembagian adil melalui pecahan senilai serta bagian tubuh tanaman yang menghasilkan oksigen.
-              </p>
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>2 Modul Selesai Dipelajari</span>
+            {/* Card 1: Rata-rata Try Out vs Target */}
+            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  <span>Capaian Try Out Bimbel</span>
+                  <TrendingUp className="w-4 h-4 text-rose-500" />
+                </div>
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="font-display font-extrabold text-3xl text-slate-900">
+                    {avgTryOutScore}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    / Target {currentTargetScore}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
+                  Rata-rata nilai dari {tryOutHistory.length} paket Try Out yang telah diselesaikan {student.nickname}.
+                </p>
+              </div>
+              <div
+                className={`flex items-center gap-2 text-xs font-bold px-3 py-2 rounded-xl border ${
+                  avgTryOutScore >= currentTargetScore
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : 'text-amber-700 bg-amber-50 border-amber-200'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {avgTryOutScore >= currentTargetScore
+                    ? 'Melampaui Target Nilai Bimbel!'
+                    : `Butuh +${Math.max(1, currentTargetScore - avgTryOutScore)} poin menuju target`}
+                </span>
               </div>
             </div>
 
-            {/* Card 2: Capaian Karakter */}
-            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                Observasi Karakter Terpuji
-              </span>
-              <h4 className="font-display font-bold text-lg text-slate-800 mb-2">
-                Bintang Kejujuran Diraih ⭐
-              </h4>
-              <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
-                Ananda secara konsisten memilih untuk berpikir mandiri dan mengonfirmasi janji kejujuran saat menyelesaikan latihan kuis.
-              </p>
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
-                <Star className="w-4 h-4 fill-amber-500 text-amber-600" />
-                <span>Nilai Akhlak: Sangat Baik (A)</span>
+            {/* Card 2: Presensi Les Bimbel */}
+            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  <span>Presensi Kelas Bimbel</span>
+                  <Calendar className="w-4 h-4 text-teal-600" />
+                </div>
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="font-display font-extrabold text-3xl text-slate-900">
+                    {attendedSessions}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    dari {bimbelSessions.length} sesi terjadwal
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
+                  {nextSession
+                    ? `Jadwal berikutnya: ${nextSession.day}, ${nextSession.time} (${nextSession.subject}).`
+                    : 'Semua sesi minggu ini telah diikuti dengan baik.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-teal-700 bg-teal-50 px-3 py-2 rounded-xl border border-teal-200">
+                <ClipboardCheck className="w-4 h-4 shrink-0" />
+                <span>{student.bimbelGroup || 'Grup Bintang 4A'} · Aktif</span>
               </div>
             </div>
 
-            {/* Card 3: Waktu Layar Sehat */}
-            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                Durasi Belajar Ramah Anak
-              </span>
-              <h4 className="font-display font-bold text-lg text-slate-800 mb-2">
-                Rata-rata 25 Menit / Hari
-              </h4>
-              <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
-                Durasi ideal untuk anak usia SD/MI agar mata tidak cepat lelah dan tetap memiliki banyak waktu bermain aktif di luar ruangan.
-              </p>
-              <div className="flex items-center gap-2 text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
-                <Clock className="w-4 h-4" />
-                <span>Pola Belajar Sangat Sehat</span>
+            {/* Card 3: Karakter & Ketuntasan Modul */}
+            <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  <span>Akhlak & Ketuntasan Materi</span>
+                  <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                </div>
+                <div className="flex items-baseline gap-2 mb-1">
+                  <span className="font-display font-extrabold text-3xl text-slate-900">
+                    {student.completedTopicIds.length}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    Modul & LKPD Tuntas
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">
+                  Ananda menjaga kejujuran saat Try Out & mengumpulkan {student.badges.filter((b) => b.unlocked).length} medali karakter.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                <Star className="w-4 h-4 fill-amber-500 text-amber-600 shrink-0" />
+                <span>Predikat Sikap: Sangat Baik (A)</span>
               </div>
             </div>
-
           </div>
 
-          {/* Teacher Note to Parents */}
-          <div className="bg-amber-50 border-2 border-amber-200/90 rounded-3xl p-6">
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="text-xl">📝</span>
-              <h4 className="font-display font-bold text-base text-amber-950">
-                Pesan dari Wali Kelas (Ibu Siti Rahma, S.Pd.)
-              </h4>
+          {/* Program Bimbel & Target Skor Selector */}
+          <form
+            onSubmit={handleSaveBimbelPlan}
+            className="bg-white p-6 rounded-3xl border-2 border-rose-200/80 shadow-xs space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
+                  <Target className="w-5 h-5 text-rose-500" />
+                  <span>Pengaturan Program Bimbel & Target Nilai Ananda</span>
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  Sesuaikan paket bimbingan belajar dan target skor Try Out agar Tentor & Ananda fokus ke capaian yang diinginkan.
+                </p>
+              </div>
+              {planSavedMsg && (
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Rencana Bimbel Diperbarui!
+                </span>
+              )}
             </div>
-            <p className="text-xs sm:text-sm text-amber-900/90 leading-relaxed font-medium">
-              "Alhamdulillah, Ananda Salsa menunjukkan antusiasme yang tinggi saat kegiatan mengamati tumbuhan di halaman sekolah. Ia sangat santun dan gemar membantu teman yang kesulitan. Di rumah, Ayah Bunda bisa mengajaknya melihat tanaman hias di pot atau bersama-sama membagi kue untuk memperkuat pemahaman pecahannya. Terima kasih atas kerja sama luar biasa Ayah Bunda!"
-            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {BIMBEL_PROGRAMS.map((prog) => {
+                const isSelected = selectedProgram === prog.id;
+                return (
+                  <button
+                    key={prog.id}
+                    type="button"
+                    onClick={() => {
+                      sounds.playPop();
+                      setSelectedProgram(prog.id);
+                    }}
+                    className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-rose-500 bg-rose-50/70 shadow-sm'
+                        : 'border-slate-200 bg-slate-50/60 hover:border-rose-300'
+                    }`}
+                  >
+                    <div className="font-display font-bold text-sm text-slate-900">
+                      {prog.title}
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                      {prog.tagline}
+                    </p>
+                    <div className="text-[10px] font-bold text-rose-700 mt-2">
+                      {prog.scheduleSummary}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
+              <div className="w-full sm:max-w-xs">
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Target Minimal Skor Try Out (60 - 100)
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={60}
+                    max={100}
+                    step={5}
+                    value={targetScoreInput}
+                    onChange={(e) => setTargetScoreInput(Number(e.target.value))}
+                    className="flex-1 accent-rose-600"
+                  />
+                  <span className="font-display font-extrabold text-lg text-rose-700 w-12 text-center">
+                    {targetScoreInput}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-2xl bg-linear-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Save className="w-4 h-4" />
+                <span>Simpan Program & Target Bimbel</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Riwayat Try Out & Presensi Sesi Les */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Riwayat Skor Try Out */}
+            <div className="lg:col-span-7 bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 className="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-amber-500" />
+                  <span>Riwayat Nilai Try Out {student.nickname}</span>
+                </h3>
+                <span className="text-xs font-bold text-slate-500">
+                  {tryOutHistory.length} Paket Selesai
+                </span>
+              </div>
+
+              {tryOutHistory.length === 0 ? (
+                <div className="p-6 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+                  Belum ada riwayat Try Out. Ajak ananda mencoba simulasi di menu Siswa.
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+                  {tryOutHistory.map((item) => {
+                    const reached = item.score >= currentTargetScore;
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-slate-800 truncate">
+                            {item.packageTitle}
+                          </div>
+                          <div className="text-xs text-slate-500 mt-0.5 font-medium">
+                            {item.subject} · {item.date} · Benar {item.correctCount}/{item.totalCount}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div
+                            className={`font-display font-extrabold text-xl ${
+                              reached ? 'text-emerald-600' : 'text-amber-600'
+                            }`}
+                          >
+                            {item.score}
+                          </div>
+                          <div className="text-[10px] font-bold text-slate-400">
+                            {reached ? 'Tuntas Target' : 'Perlu Latihan'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Agenda & Presensi Sesi Les */}
+            <div className="lg:col-span-5 bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 className="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-teal-600" />
+                  <span>Jadwal & Presensi Les</span>
+                </h3>
+                <span className="text-xs font-bold text-teal-700">
+                  {attendedSessions}/{bimbelSessions.length} Hadir
+                </span>
+              </div>
+
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                {bimbelSessions.length === 0 ? (
+                  <div className="p-6 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+                    Belum ada jadwal bimbel minggu ini.
+                  </div>
+                ) : (
+                  bimbelSessions.map((session) => (
+                    <div
+                      key={session.id}
+                      className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-slate-800">
+                          {session.day}, {session.time}
+                        </span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            session.attended
+                              ? 'text-emerald-700'
+                              : session.status === 'Hari Ini'
+                              ? 'text-amber-700'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {session.attended ? 'Hadir' : session.status}
+                        </span>
+                      </div>
+                      <div className="text-xs font-bold text-teal-800">
+                        {session.subject} — {session.topic}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-medium">
+                        {session.tutorAvatar} {session.tutorName} · {session.roomType}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Catatan Perkembangan dari Kakak Tentor */}
+          <div className="bg-amber-50 border-2 border-amber-200/90 rounded-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <GraduationCap className="w-5 h-5 text-amber-800" />
+                <h4 className="font-display font-bold text-base sm:text-lg text-amber-950">
+                  Laporan Perkembangan Terbaru dari Kakak Tentor
+                </h4>
+              </div>
+              <span className="text-xs font-bold text-amber-800">
+                {tutorNotes.length} Catatan
+              </span>
+            </div>
+
+            {tutorNotes.length === 0 ? (
+              <p className="text-xs sm:text-sm text-amber-900/90 leading-relaxed font-medium">
+                Belum ada catatan baru dari Kakak Tentor. Catatan evaluasi dari Ruang Tentor/Guru akan muncul otomatis di sini.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {tutorNotes.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white/90 p-4 rounded-2xl border border-amber-200 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-extrabold text-amber-950">{item.tutorName}</span>
+                      <span className="text-amber-700 font-semibold">{item.date}</span>
+                    </div>
+                    <div className="text-xs font-bold text-teal-700">
+                      {item.subject} · Fokus: {item.focusArea}
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                      "{item.note}"
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB 2: PANDUAN PENDAMPINGAN DI RUMAH */}
+      {/* TAB 2: PANDUAN PENDAMPINGAN MATEMATIKA DI RUMAH */}
       {activeTab === 'panduan' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
@@ -420,7 +714,7 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
               1. Matematika Rasa Martabak di Meja Makan
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Saat makan buah (semangka, melon, apel) atau martabak, ajak Ananda memotongnya menjadi 4 bagian. Tanyakan: "Kalau Bunda makan 1 potong, berapa bagian yang Bunda makan?"
+              Saat makan buah (semangka, melon, apel) atau martabak, ajak Ananda memotongnya menjadi 4 atau 8 bagian. Tanyakan: "Kalau Bunda makan 2 potong dari 8 bagian, pecahan sederhananya berapa?"
             </p>
             <div className="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 border border-slate-200">
               <strong>Manfaat:</strong> Anak memahami pecahan bukan sebagai angka abstrak yang menyeramkan, melainkan sebagai bagian nyata dari kelezatan makanan.
@@ -429,75 +723,75 @@ export const OrangTuaDashboard: React.FC<OrangTuaDashboardProps> = ({
 
           <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl">
-              🌿
+              🛒
             </div>
             <h4 className="font-display font-bold text-lg text-slate-800">
-              2. Petualang Sains Daun Pekarangan
+              2. Belanja Cerdas & Hitung Kembalian di Warung
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Ajak Ananda menyiram tanaman di pagi hari. Tunjukkan embun di atas daun dan biarkan ia meraba tekstur daun yang terkena sinar matahari.
+              Libatkan Ananda saat berbelanja kebutuhan ringan: minta ia menjumlahkan harga 2-3 barang lalu memperkirakan uang kembalian dari selembar Rp20.000.
             </p>
             <div className="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 border border-slate-200">
-              <strong>Manfaat:</strong> Menumbuhkan rasa syukur kepada Sang Pencipta dan rasa cinta lingkungan sejak dini tanpa perlu buku teori yang kaku.
+              <strong>Manfaat:</strong> Melatih penjumlahan, pengurangan, serta kemandirian finansial dan ketelitian sejak usia MI/SD.
             </div>
           </div>
 
           <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl">
-              📖
+              ⏱️
             </div>
             <h4 className="font-display font-bold text-lg text-slate-800">
-              3. 10 Menit Dongeng Pengantar Tidur
+              3. Tebak Jam & Jadwal Berulang (KPK)
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Bacakan satu cerita rakyat atau kisah sahabat Nabi. Di akhir cerita, tanyakan pendapatnya: "Menurutmu, sifat tokoh mana yang paling kamu kagumi?"
+              Ajak Ananda membaca jam dinding analog sebelum berangkat sekolah atau les, dan hitung berapa menit lagi waktu berjalan hingga pukul berikutnya.
             </p>
             <div className="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 border border-slate-200">
-              <strong>Manfaat:</strong> Memperkaya kosakata, mengasah empati, dan mempererat ikatan batin (bonding) sebelum tidur lelap.
+              <strong>Manfaat:</strong> Memperkuat pemahaman satuan waktu, kelipatan angka 5 & 15, serta disiplin mengatur jadwal harian.
             </div>
           </div>
 
           <div className="bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-800 flex items-center justify-center text-2xl">
-              🤝
+              🎲
             </div>
             <h4 className="font-display font-bold text-lg text-slate-800">
-              4. Misi Kecil Berbakti (Gotong Royong Rumah)
+              4. Permainan Kartu Angka & Dadu Keluarga
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Beri tanggung jawab kecil yang menyenangkan, seperti merapikan sendok di rak atau melipat selimut sendiri, disertai pujian hangat saat ia berhasil.
+              Gunakan 2 dadu saat bermain ular tangga atau kartu remi angka: minta Ananda mengalikan atau menjumlahkan dua angka yang muncul sebelum melangkah.
             </p>
             <div className="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 border border-slate-200">
-              <strong>Manfaat:</strong> Membangun rasa percaya diri, kemandirian, dan pembiasaan adil dalam keluarga.
+              <strong>Manfaat:</strong> Menghafal perkalian dan pembagian secara menyenangkan tanpa rasa tertekan atau cemas.
             </div>
           </div>
 
         </div>
       )}
 
-      {/* TAB 3: KONSULTAN BELAJAR & PARENTING */}
+      {/* TAB 3: KONSULTAN BELAJAR MATEMATIKA & PARENTING */}
       {activeTab === 'konsultasi' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 bg-white p-6 rounded-3xl border-2 border-slate-200 shadow-xs space-y-4">
             <h3 className="font-display font-bold text-lg text-slate-800 flex items-center gap-2">
               <MessageCircle className="w-5 h-5 text-teal-600" />
-              Tanya Konsultan Pendampingan
+              Tanya Konsultan Belajar Matematika
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              Konsultasikan cara mendampingi belajar ananda dengan pendekatan psikologi anak usia SD/MI yang ramah, santun, dan aplikatif.
+              Konsultasikan cara mendampingi belajar berhitung dan soal cerita anak usia SD/MI dengan pendekatan ramah, sabar, dan tanpa stres.
             </p>
 
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Materi Terkait</label>
+              <label className="text-xs font-bold text-slate-600 block mb-1">Topik Matematika Terkait</label>
               <select
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700"
               >
-                <option value="Pecahan & Berhitung Matematika">Pecahan & Berhitung Matematika</option>
-                <option value="Menumbuhkan Minat Baca & Dongeng">Menumbuhkan Minat Baca & Cerita</option>
-                <option value="Menghafal & Memahami Sains/IPAS">Menghafal & Memahami Sains/IPAS</option>
-                <option value="Adab, Kejujuran & Kedisiplinan">Adab, Kejujuran & Kedisiplinan</option>
+                <option value="Pecahan & Berhitung Matematika">Pecahan Senilai & Soal Cerita Matematika</option>
+                <option value="Perkalian, Pembagian & Hafalan Dasar">Perkalian, Pembagian & Trik Cepat Berhitung</option>
+                <option value="KPK, FPB & Geometri Bangun Ruang">KPK, FPB, Skala & Bangun Ruang</option>
+                <option value="Mengatasi Kecemasan Anak Saat Ujian Matematika">Mengatasi Rasa Cemas Anak Saat Soal Cerita / Try Out</option>
               </select>
             </div>
 
